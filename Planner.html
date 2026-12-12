@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="플래너">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>MASTER PLANNER OS v6.0</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-elev: #1f2937;
+      --bg-input: #0d1320;
+      --bd-subtle: #1e293b;
+      --bd-hover: #334155;
+      --txt-1: #f8fafc;
+      --txt-2: #94a3b8;
+      --txt-3: #64748b;
+
+      --c-mil: #3b82f6;
+      --c-mil-bg: rgba(59, 130, 246, 0.14);
+      --c-edu: #10b981;
+      --c-edu-bg: rgba(16, 185, 129, 0.14);
+      --c-dev: #a855f7;
+      --c-dev-bg: rgba(168, 85, 247, 0.14);
+      --c-lang: #f97316;
+      --c-lang-bg: rgba(249, 115, 22, 0.14);
+      --c-fit: #f43f5e;
+      --c-fit-bg: rgba(244, 63, 94, 0.14);
+
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(620px circle at 12% -5%, rgba(59, 130, 246, 0.10), transparent 60%),
+        radial-gradient(640px circle at 90% -5%, rgba(168, 85, 247, 0.10), transparent 60%);
+      background-attachment: fixed;
+      color: var(--txt-1);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    .hidden { display: none !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: var(--bg-main);
+      background-image: radial-gradient(500px circle at 50% 15%, rgba(59, 130, 246, 0.16), transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      border: 1px solid var(--bd-subtle);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .lock-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--c-mil), var(--c-dev));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin: 0 auto;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--bd-subtle);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-mil), var(--c-dev));
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.65);
+    }
+    .brand-name { font-size: 0.94rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-ver {
+      font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+      background: var(--c-dev-bg); color: var(--c-dev); border: 1px solid rgba(168,85,247,0.3);
+    }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--bg-elev); border: 1px solid var(--bd-subtle);
+      color: var(--txt-2); transition: all 0.15s ease;
+    }
+    .sync-badge:hover { border-color: var(--bd-hover); color: var(--txt-1); }
+
+    .seg-nav {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 4px; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--bd-subtle);
+    }
+    .seg-btn {
+      padding: 6px 12px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 700; color: var(--txt-2);
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--txt-1); }
+    .seg-btn.active { background: var(--bg-elev); color: #fff; }
+
+    .util-bar { display: flex; align-items: center; gap: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 11px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
+      border: 1px solid var(--bd-subtle); background: var(--bg-elev); color: var(--txt-1);
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--bd-hover); filter: brightness(1.08); }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, #7c3aed); border-color: transparent; color: #fff; }
+    .btn-emerald { background: var(--c-edu-bg); border-color: rgba(16,185,129,0.35); color: var(--c-edu); }
+    .btn-danger { background: var(--c-fit-bg); border-color: rgba(244,63,94,0.35); color: var(--c-fit); }
+    .btn-xs { padding: 4px 8px; font-size: 0.7rem; border-radius: 7px; }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 60;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--bd-subtle);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+    }
+    .mobile-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .m-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 6px 2px; border-radius: 10px;
+      font-size: 0.64rem; font-weight: 700; color: var(--txt-3);
+    }
+    .m-tab .m-ico { font-size: 1.05rem; line-height: 1.1; }
+    .m-tab.active { color: var(--txt-1); background: rgba(255,255,255,0.06); }
+
+    @media (max-width: 767px) {
+      .seg-nav, .desktop-only { display: none !important; }
+      .mobile-nav { display: block; }
+      .main-wrap { padding-bottom: calc(82px + var(--safe-bottom)) !important; }
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--bd-subtle);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--bd-hover); }
+
+    /* Bento KPI Bar */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1024px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      display: flex; flex-direction: column; justify-content: space-between;
+      gap: 10px; padding: 13px 14px;
+    }
+    .kpi-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.7rem; font-weight: 700; color: var(--txt-2); letter-spacing: 0.02em;
+    }
+    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .step-btn {
+      width: 26px; height: 26px; border-radius: 7px;
+      border: 1px solid var(--bd-subtle); background: var(--bg-elev);
+      color: var(--txt-2); font-size: 0.72rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .step-btn:hover { color: #fff; border-color: var(--bd-hover); }
+    .date-main { font-size: 0.9rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    .ctrl-select, .ctrl-input {
+      background: var(--bg-input); border: 1px solid var(--bd-subtle);
+      border-radius: 9px; padding: 7px 10px; font-size: 0.78rem; color: var(--txt-1);
+      outline: none;
+    }
+    .ctrl-select:focus, .ctrl-input:focus { border-color: var(--c-mil); }
+    .ctrl-select option { background: #111827; color: #f8fafc; }
+
+    .shift-select {
+      width: 100%; background: var(--c-mil-bg); border: 1px solid rgba(59,130,246,0.35);
+      color: #93c5fd; border-radius: 8px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; outline: none;
+    }
+    .shift-select option { background: #111827; color: #f8fafc; }
+
+    .ring-wrap { display: flex; align-items: center; gap: 12px; }
+    .svg-ring { width: 52px; height: 52px; flex-shrink: 0; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--bg-elev); stroke-width: 5.5; }
+    .ring-fg { fill: none; stroke: var(--c-edu); stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 0.3s ease; }
+
+    .heatmap-bars { display: flex; align-items: flex-end; gap: 4px; height: 26px; margin-top: 4px; }
+    .hm-bar {
+      width: 12px; min-height: 4px; border-radius: 3px;
+      background: var(--bg-elev); transition: all 0.15s ease; cursor: pointer;
+    }
+    .hm-bar.active { outline: 1.5px solid #fff; }
+
+    .focus-pills { display: flex; gap: 6px; }
+    .focus-pill {
+      flex: 1; padding: 6px 8px; border-radius: 8px;
+      background: var(--bg-elev); border: 1px solid var(--bd-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; font-weight: 700;
+    }
+
+    .dday-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dday-box {
+      padding: 5px 7px; border-radius: 8px;
+      background: rgba(31, 41, 55, 0.65); border: 1px solid var(--bd-subtle);
+      display: flex; flex-direction: column;
+    }
+    .dday-lbl { font-size: 0.64rem; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dday-num { font-size: 0.76rem; font-weight: 800; color: #93c5fd; }
+
+    /* 50:50 Split */
+    .split-50 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .split-50 { grid-template-columns: 1fr; } }
+
+    .col-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-title-group { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .card-title { font-size: 0.9rem; font-weight: 800; letter-spacing: -0.01em; }
+    .pill-tag {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: var(--bg-elev); border: 1px solid var(--bd-subtle); color: var(--txt-2);
+      white-space: nowrap;
+    }
+    .stage-select {
+      background: var(--c-fit-bg); border: 1px solid rgba(244,63,94,0.35); color: #fda4af;
+      border-radius: 8px; padding: 3px 7px; font-size: 0.7rem; font-weight: 700; outline: none;
+    }
+    .stage-select option { background: #111827; color: #f8fafc; }
+
+    /* Task Rows */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 11px; border-radius: 11px;
+      background: var(--bg-elev); border: 1px solid var(--bd-subtle);
+      border-left: 3.5px solid var(--c-mil);
+    }
+    .task-row.cat-mil  { border-left-color: var(--c-mil); }
+    .task-row.cat-edu  { border-left-color: var(--c-edu); }
+    .task-row.cat-dev  { border-left-color: var(--c-dev); }
+    .task-row.cat-lang { border-left-color: var(--c-lang); }
+    .task-row.cat-fit  { border-left-color: var(--c-fit); }
+
+    .chk-lbl { position: relative; display: inline-flex; margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+    .chk-lbl input { position: absolute; opacity: 0; width: 22px; height: 22px; cursor: pointer; }
+    .chk-box {
+      width: 18px; height: 18px; border-radius: 5px;
+      border: 1.8px solid #64748b; background: var(--bg-main);
+      display: flex; align-items: center; justify-content: center; transition: all 0.14s ease;
+    }
+    .chk-box svg { width: 12px; height: 12px; stroke: #0b0f19; stroke-width: 3; fill: none; opacity: 0; transform: scale(0.5); transition: all 0.12s ease; }
+    .chk-lbl input:checked + .chk-box svg { opacity: 1; transform: scale(1); }
+    .cat-mil  .chk-lbl input:checked + .chk-box { background: var(--c-mil);  border-color: var(--c-mil); }
+    .cat-edu  .chk-lbl input:checked + .chk-box { background: var(--c-edu);  border-color: var(--c-edu); }
+    .cat-dev  .chk-lbl input:checked + .chk-box { background: var(--c-dev);  border-color: var(--c-dev); }
+    .cat-lang .chk-lbl input:checked + .chk-box { background: var(--c-lang); border-color: var(--c-lang); }
+    .cat-fit  .chk-lbl input:checked + .chk-box { background: var(--c-fit);  border-color: var(--c-fit); }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 3px; }
+    .cat-pill { font-size: 0.64rem; font-weight: 700; padding: 1.5px 6px; border-radius: 5px; }
+    .pill-mil  { background: var(--c-mil-bg);  color: #60a5fa; }
+    .pill-edu  { background: var(--c-edu-bg);  color: #34d399; }
+    .pill-dev  { background: var(--c-dev-bg);  color: #c084fc; }
+    .pill-lang { background: var(--c-lang-bg); color: #fb923c; }
+    .pill-fit  { background: var(--c-fit-bg);  color: #fb7185; }
+
+    .type-pill { font-size: 0.62rem; font-weight: 700; padding: 1.5px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: var(--txt-2); }
+    .overdue-pill { font-size: 0.62rem; font-weight: 800; padding: 1.5px 6px; border-radius: 5px; background: var(--c-fit-bg); color: #fda4af; }
+    .month-txt { font-size: 0.66rem; color: var(--txt-3); font-weight: 600; }
+
+    .task-title { font-size: 0.83rem; font-weight: 600; color: var(--txt-1); word-break: keep-all; }
+    .task-title.done { text-decoration: line-through; color: var(--txt-3); }
+    .task-memo { font-size: 0.72rem; color: var(--txt-2); margin-top: 2px; }
+
+    .task-acts { display: flex; gap: 2px; flex-shrink: 0; }
+    .act-btn { padding: 3px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 600; color: var(--txt-3); }
+    .act-btn:hover { background: rgba(255,255,255,0.08); color: var(--txt-1); }
+    .act-btn.del:hover { background: var(--c-fit-bg); color: #fda4af; }
+
+    .empty-box {
+      padding: 16px 12px; border-radius: 11px; border: 1px dashed var(--bd-hover);
+      background: rgba(11, 15, 25, 0.5); text-align: center;
+      font-size: 0.76rem; color: var(--txt-2); display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+
+    details.sub-fold { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bd-subtle); }
+    details.sub-fold summary {
+      font-size: 0.75rem; font-weight: 700; color: var(--txt-2); cursor: pointer;
+      list-style: none; display: flex; align-items: center; gap: 6px;
+    }
+    details.sub-fold summary::-webkit-details-marker { display: none; }
+    details.sub-fold summary::before { content: '▶'; font-size: 0.6rem; transition: transform 0.15s ease; }
+    details.sub-fold[open] summary::before { transform: rotate(90deg); }
+
+    /* Roadmap Tab */
+    .cat-pills-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 5px 11px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;
+      background: var(--bg-elev); border: 1px solid var(--bd-subtle); color: var(--txt-2);
+    }
+    .filter-pill.active { background: #f8fafc; color: #0b0f19; border-color: #f8fafc; }
+
+    .roadmap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 820px) { .roadmap-grid { grid-template-columns: 1fr; } }
+
+    /* Exams & Workout Table */
+    .exam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .exam-grid { grid-template-columns: 1fr; } }
+    .exam-item {
+      padding: 13px; border-radius: 12px; background: var(--bg-elev);
+      border: 1px solid var(--bd-subtle); border-left: 3.5px solid var(--c-edu);
+      display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem;
+    }
+
+    .matrix-wrap { overflow-x: auto; }
+    table.w-matrix { width: 100%; border-collapse: collapse; font-size: 0.76rem; min-width: 680px; }
+    table.w-matrix th, table.w-matrix td { padding: 10px; border: 1px solid var(--bd-subtle); text-align: left; vertical-align: top; }
+    table.w-matrix th { background: var(--bg-elev); color: var(--txt-2); font-size: 0.72rem; }
+    table.w-matrix tr.active-row td:first-child { background: var(--c-fit-bg); color: #fda4af; font-weight: 800; }
+    table.w-matrix td.active-cell { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.45); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-card); border: 1px solid var(--bd-hover);
+      border-radius: var(--r-lg); box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--bd-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 0.94rem; font-weight: 800; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.73rem; font-weight: 700; color: var(--txt-2); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    textarea.code-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.73rem; min-height: 120px; resize: vertical; line-height: 1.45;
+    }
+    .step-box {
+      padding: 13px; border-radius: 12px; background: rgba(11, 15, 25, 0.55);
+      border: 1px solid var(--bd-subtle); display: flex; flex-direction: column; gap: 9px;
+    }
+    .step-title { font-size: 0.8rem; font-weight: 800; color: var(--txt-1); }
+    .feedback { padding: 8px 11px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; }
+    .feedback.ok { background: var(--c-edu-bg); color: #34d399; }
+    .feedback.err { background: var(--c-fit-bg); color: #fda4af; }
+
+    .toast {
+      position: fixed; bottom: calc(20px + var(--safe-bottom)); right: 16px; z-index: 400;
+      padding: 10px 14px; border-radius: 10px; background: #1e293b; color: #f8fafc;
+      border: 1px solid var(--bd-hover); font-size: 0.78rem; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 767px) { .toast { bottom: calc(74px + var(--safe-bottom)); left: 16px; right: 16px; text-align: center; } }
+  </style>
+</head>
+<body>
+
+  <!-- PRIVACY LOCK SCREEN (Shown when PRIVACY_LOCK_MODE === true and signed out) -->
+  <div id="lock-screen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <div style="text-align:center;">
+        <h2 style="font-size:1.1rem; font-weight:800;">MASTER PLANNER OS</h2>
+        <p style="font-size:0.78rem; color:var(--txt-2); margin-top:4px;">개인정보 보호 잠금 모드입니다. 본인 계정으로 로그인하세요.</p>
+      </div>
+      <form id="lockLoginForm" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label for="lockEmail">이메일</label>
+          <input id="lockEmail" type="email" class="ctrl-input" required="" autocomplete="username" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="lockPassword">비밀번호</label>
+          <input id="lockPassword" type="password" class="ctrl-input" required="" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <div id="lockError" class="feedback err hidden"></div>
+        <button id="lockSubmitBtn" type="submit" class="btn btn-primary" style="padding:10px; font-size:0.84rem; margin-top:4px;">로그인 및 데이터 불러오기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL (Dynamically Mounted) -->
+  <div id="app-root"></div>
+
+  <!-- MODAL: ROADMAP ITEM ADD/EDIT -->
+  <div id="rmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="rmModalTitle">로드맵 항목 추가</h3>
+        <button type="button" data-close="rmModal" class="act-btn">✕</button>
+      </div>
+      <form id="rmForm" class="modal-body">
+        <input type="hidden" id="rmId">
+        <div class="field">
+          <label for="rmTitle">제목</label>
+          <input id="rmTitle" type="text" class="ctrl-input" required="" placeholder="예: 정보처리산업기사 1회차 원서 접수">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="rmCat">분야</label>
+            <select id="rmCat" class="ctrl-select">
+              <option value="mil">군·행정·세무</option>
+              <option value="edu">학위·자격증</option>
+              <option value="dev">게임개발·진로</option>
+              <option value="lang">어학</option>
+              <option value="fit">운동</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rmType">유형</label>
+            <select id="rmType" class="ctrl-select">
+              <option value="once">단발/기한</option>
+              <option value="ongoing">진행과정</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="rmStart">시작 월</label>
+            <input id="rmStart" type="month" class="ctrl-input" required="">
+          </div>
+          <div class="field">
+            <label for="rmEnd">종료 월</label>
+            <input id="rmEnd" type="month" class="ctrl-input" required="">
+          </div>
+        </div>
+        <div class="field">
+          <label for="rmMemo">메모 (선택)</label>
+          <input id="rmMemo" type="text" class="ctrl-input" placeholder="참고 사항">
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button id="rmDelBtn" type="button" class="btn btn-danger hidden">삭제</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" data-close="rmModal" class="btn">취소</button>
+            <button type="submit" class="btn btn-primary">저장</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DAILY ROUTINE ADD/EDIT -->
+  <div id="rtModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="rtModalTitle">일일 공부 · 개발 루틴 추가</h3>
+        <button type="button" data-close="rtModal" class="act-btn">✕</button>
+      </div>
+      <form id="rtForm" class="modal-body">
+        <input type="hidden" id="rtId">
+        <div class="field">
+          <label for="rtTitle">루틴 제목</label>
+          <input id="rtTitle" type="text" class="ctrl-input" required="" placeholder="예: C++ 알고리즘 1문제 + Unity 실습">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="rtCat">분야</label>
+            <select id="rtCat" class="ctrl-select">
+              <option value="dev">게임개발·진로</option>
+              <option value="lang">어학</option>
+              <option value="edu">학위·자격증</option>
+              <option value="mil">군·행정·세무</option>
+              <option value="fit">운동</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rtMemo">시간/메모 (선택)</label>
+            <input id="rtMemo" type="text" class="ctrl-input" placeholder="예: 퇴근 후 2시간">
+          </div>
+        </div>
+        <div class="field">
+          <label>적용 근무 일차</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <label class="pill-tag" style="cursor:pointer;"><input type="checkbox" name="rtDays" value="1" checked=""> 1일차</label>
+            <label class="pill-tag" style="cursor:pointer;"><input type="checkbox" name="rtDays" value="2" checked=""> 2일차</label>
+            <label class="pill-tag" style="cursor:pointer;"><input type="checkbox" name="rtDays" value="3" checked=""> 3일차</label>
+            <label class="pill-tag" style="cursor:pointer;"><input type="checkbox" name="rtDays" value="4" checked=""> 4일차</label>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button id="rtDelBtn" type="button" class="btn btn-danger hidden">삭제</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" data-close="rtModal" class="btn">취소</button>
+            <button type="submit" class="btn btn-primary">저장</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOUD SYNC & PRIVACY EXPORT -->
+  <div id="syncModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>☁️ 클라우드 동기화 &amp; 보안 배포</h3>
+        <button type="button" data-close="syncModal" class="act-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.78rem; color:var(--txt-2);">현재 상태</span>
+          <span id="syncModalStatus" class="pill-tag">🟢 실시간 동기화 연결됨</span>
+        </div>
+
+        <!-- Step 1: Firebase Config -->
+        <div class="step-box">
+          <div class="step-title">1단계. Firebase 설정 붙여넣기</div>
+          <p style="font-size:0.73rem; color:var(--txt-2);">Firebase 콘솔의 <code>const firebaseConfig = { ... };</code> 코드 또는 JSON을 그대로 붙여넣으세요.</p>
+          <textarea id="fbConfigInput" class="ctrl-input code-area" style="min-height:90px;" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, authDomain: &quot;...&quot;, projectId: &quot;...&quot;, ... };"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnSaveFbConfig" type="button" class="btn btn-primary btn-xs">설정 저장 및 연결</button>
+            <button id="btnClearFbConfig" type="button" class="btn btn-danger btn-xs">연결 해제</button>
+          </div>
+          <div id="fbConfigFeedback" class="feedback ok">✅ Firebase 설정이 저장되었습니다. 이제 2단계에서 로그인하세요.</div>
+        </div>
+
+        <!-- Step 2: Auth -->
+        <div class="step-box">
+          <div class="step-title">2단계. 내 계정 로그인 (이메일/비밀번호)</div>
+          <div id="syncAuthOut" class="hidden">
+            <div class="row-2" style="margin-bottom:8px;">
+              <input id="syncEmail" type="email" class="ctrl-input" placeholder="이메일">
+              <input id="syncPassword" type="password" class="ctrl-input" placeholder="비밀번호">
+            </div>
+            <button id="btnSyncLogin" type="button" class="btn btn-emerald btn-xs">로그인</button>
+          </div>
+          <div id="syncAuthIn" class="" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="font-size:0.76rem;">
+              <div id="syncUserEmail" style="font-weight:700;">ppibyeo11@gmail.com</div>
+              <div id="syncUserUid" style="font-size:0.68rem; color:var(--txt-3);">UID: BdEuImZyvbdfiVgRpOyTJwEg3qr2</div>
+            </div>
+            <button id="btnSyncLogout" type="button" class="btn btn-danger btn-xs">로그아웃</button>
+          </div>
+          <div id="syncAuthFeedback" class="feedback ok">✅ 로그인 성공! 실시간 동기화가 시작됩니다.</div>
+        </div>
+
+        <!-- Step 3: Manual Sync & Safe Export -->
+        <div class="step-box">
+          <div class="step-title">3단계. 수동 동기화 &amp; 공개 배포용 안전 파일 생성</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div id="pushConfirmWrap"><button id="btnAskPush" type="button" class="btn btn-xs">⬆️ 내 로컬 데이터를 클라우드로 올리기</button></div>
+            <button id="btnPullCloud" type="button" class="btn btn-xs">⬇️ 클라우드 데이터 불러오기</button>
+          </div>
+          <div style="margin-top:4px; padding-top:8px; border-top:1px solid var(--bd-subtle);">
+            <button id="btnExportSafeHtml" type="button" class="btn btn-primary" style="width:100%;">🔒 공개 배포용 안전 index.html 다운로드</button>
+            <p style="font-size:0.71rem; color:var(--txt-2); margin-top:5px;">
+              개인 일정·운동 데이터를 코드에서 <strong>완전히 비우고</strong>, Firebase 설정과 로그인 잠금 화면만 포함된 <code>index.html</code>을 다운로드합니다. GitHub Pages / Netlify에 올려도 로그인 없이는 아무 데이터도 보이지 않습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 4: Firestore Rules -->
+        <div class="step-box">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div class="step-title">4단계. Firestore 보안 규칙 (복사해서 붙여넣기)</div>
+            <button id="btnCopyRules" type="button" class="btn btn-xs">📋 규칙 복사</button>
+          </div>
+          <textarea id="firestoreRulesArea" class="ctrl-input code-area" style="min-height:115px;" readonly=""></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP / RESTORE -->
+  <div id="backupModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>💾 로컬 데이터 백업 / 복원</h3>
+        <button type="button" data-close="backupModal" class="act-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="backupArea" class="ctrl-input code-area"></textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnCopyBackup" type="button" class="btn btn-xs">JSON 복사</button>
+          <button id="btnDownloadBackup" type="button" class="btn btn-xs">.json 다운로드</button>
+          <label class="btn btn-xs" style="cursor:pointer;">
+            .json 불러오기
+            <input id="fileImportInput" type="file" accept=".json,application/json" class="hidden">
+          </label>
+          <button id="btnRestoreRaw" type="button" class="btn btn-emerald btn-xs" style="margin-left:auto;">텍스트로 복원</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">로컬 데이터를 클라우드에 업로드했습니다.</div>
+
+  <script id="main-script">
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SENTINEL BLOCKS (SAFE EXPORT TARGETS)
+      // =========================================================================
+      /*__EMBEDDED_CONFIG_START__*/
+      const EMBEDDED_FIREBASE_CONFIG = {"apiKey":"AIzaSyCj5vjSgnDRTi-QzInciH7zkt6uprhzNh4","authDomain":"planner-61a9f.firebaseapp.com","projectId":"planner-61a9f","storageBucket":"planner-61a9f.firebasestorage.app","messagingSenderId":"1076019700823","appId":"1:1076019700823:web:8b82385c2ca2ff03746f12"};
+      const PRIVACY_LOCK_MODE = true;
+      /*__EMBEDDED_CONFIG_END__*/
+
+      /*__PERSONAL_DATA_START__*/
+      const DEFAULT_WORKOUT = { 1:{1:[],2:[],3:[],4:[]}, 2:{1:[],2:[],3:[],4:[]}, 3:{1:[],2:[],3:[],4:[]}, 4:{1:[],2:[],3:[],4:[]} };
+      const DEFAULT_EXAMS = [];
+      const DEFAULT_ROADMAP = [];
+      /*__PERSONAL_DATA_END__*/
+
+      // =========================================================================
+      // 2. PWA MANIFEST & FAVICON SETUP
+      // =========================================================================
+      function setupPWA() {
+        try {
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0f19"/><rect x="36" y="36" width="440" height="440" rx="88" fill="#111827" stroke="#3b82f6" stroke-width="16"/><path d="M148 264l72 72 148-156" fill="none" stroke="#10b981" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          const iconUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+          if (!document.getElementById('dynamic-favicon')) {
+            const fav = document.createElement('link');
+            fav.id = 'dynamic-favicon';
+            fav.rel = 'icon';
+            fav.type = 'image/svg+xml';
+            fav.href = iconUri;
+            document.head.appendChild(fav);
+          }
+          if (!document.getElementById('dynamic-apple-icon')) {
+            const apple = document.createElement('link');
+            apple.id = 'dynamic-apple-icon';
+            apple.rel = 'apple-touch-icon';
+            apple.href = iconUri;
+            document.head.appendChild(apple);
+          }
+
+          const manifest = {
+            name: 'Master Planner OS',
+            short_name: '플래너',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0b0f19',
+            theme_color: '#0b0f19',
+            icons: [
+              { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+            ],
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const old = document.getElementById('dynamic-manifest');
+          if (old) old.remove();
+          const link = document.createElement('link');
+          link.id = 'dynamic-manifest';
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (e) {
+          console.warn('PWA setup skipped:', e);
+        }
+      }
+
+      // =========================================================================
+      // 3. CONSTANTS & HELPERS
+      // =========================================================================
+      const STATE_KEY = 'master_planner_v6_state';
+      const FB_CFG_KEY = 'master_planner_v6_fb_config';
+      const CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10);
+
+      const CATS = {
+        mil:  { label: '군·행정·세무', color: '#3b82f6' },
+        edu:  { label: '학위·자격증',  color: '#10b981' },
+        dev:  { label: '게임개발·진로', color: '#a855f7' },
+        lang: { label: '어학',         color: '#f97316' },
+        fit:  { label: '운동',         color: '#f43f5e' },
+      };
+
+      const SHIFTS = {
+        1: '1일차 대기실',
+        2: '2일차 부대기구',
+        3: '3일차 퇴근·집',
+        4: '4일차 방안서킷',
+      };
+
+      const STAGE_LABELS = {
+        1: '1단계 (12~1월)',
+        2: '2단계 (1~2월)',
+        3: '3단계 (2~3월)',
+        4: '4단계 (3~4월)',
+      };
+
+      const DDAYS = [
+        { label: '임기제 연장 신청', date: '2027-01-01' },
+        { label: '임기제 만료',     date: '2027-04-14' },
+        { label: '휴학 연장',       date: '2027-07-01' },
+        { label: '전역 목표',       date: '2030-10-14' },
+      ];
+
+      function fmtYMD(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function todayStr() { return fmtYMD(new Date()); }
+      function addDays(ymd, delta) {
+        const [y, m, d] = ymd.split('-').map(Number);
+        return fmtYMD(new Date(y, m - 1, d + delta));
+      }
+      function addMonths(ym, delta) {
+        const [y, m] = ym.split('-').map(Number);
+        const dt = new Date(y, m - 1 + delta, 1);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      }
+      function diffDays(a, b) {
+        const [ay, am, ad] = a.split('-').map(Number);
+        const [by, bm, bd] = b.split('-').map(Number);
+        return Math.floor((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+      }
+      function prettyDate(ymd) {
+        const w = ['일', '월', '화', '수', '목', '금', '토'];
+        const dt = new Date(ymd + 'T00:00:00');
+        return `${ymd.replace(/-/g, '.')} (${w[dt.getDay()]})`;
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      // =========================================================================
+      // 4. STATE & STORAGE
+      // =========================================================================
+      function defaultState() {
+        return {
+          shiftAnchorDate: '2026-12-09',
+          workoutStage: 1,
+          workoutPlans: JSON.parse(JSON.stringify(DEFAULT_WORKOUT)),
+          exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
+          dailyRoutines: [],
+          dailyLogs: {},
+          roadmapItems: JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
+          updatedAt: Date.now(),
+        };
+      }
+
+      let state = defaultState();
+      const ui = {
+        tab: 'cmd', // 'cmd' | 'roadmap' | 'exam' | 'json'
+        selectedDate: todayStr(),
+        focusMonth: todayStr().slice(0, 7),
+        rmCat: 'all',
+        rmYear: 'all',
+        rmStatus: 'all',
+      };
+
+      const cloud = {
+        config: null,
+        app: null,
+        auth: null,
+        db: null,
+        user: null,
+        unsub: null,
+        status: 'local', // 'local' | 'connected' | 'syncing' | 'error'
+        saveTimer: null,
+      };
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign(defaultState(), parsed);
+              if (!Array.isArray(state.roadmapItems)) state.roadmapItems = JSON.parse(JSON.stringify(DEFAULT_ROADMAP));
+              if (!state.workoutPlans) state.workoutPlans = JSON.parse(JSON.stringify(DEFAULT_WORKOUT));
+              if (!Array.isArray(state.exams)) state.exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+              if (!Array.isArray(state.dailyRoutines)) state.dailyRoutines = [];
+              if (!state.dailyLogs) state.dailyLogs = {};
+            }
+          }
+        } catch (e) {
+          console.error('loadLocalState:', e);
+        }
+      }
+
+      function saveState(pushToCloud = true) {
+        state.updatedAt = Date.now();
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('saveState:', e);
+        }
+        if (pushToCloud && cloud.user && cloud.db) {
+          scheduleCloudSave();
+        }
+      }
+
+      function getShiftForDate(ymd) {
+        const log = state.dailyLogs[ymd];
+        if (log && log.shiftOverride) return Number(log.shiftOverride);
+        const diff = diffDays(state.shiftAnchorDate || '2026-12-09', ymd);
+        return (((diff % 4) + 4) % 4) + 1;
+      }
+
+      function getDayLog(ymd) {
+        if (!state.dailyLogs[ymd]) state.dailyLogs[ymd] = { shiftOverride: null, checked: {} };
+        return state.dailyLogs[ymd];
+      }
+
+      function getDailyMetrics(ymd) {
+        const day = getShiftForDate(ymd);
+        const stage = Number(state.workoutStage) || 1;
+        const checked = (state.dailyLogs[ymd] && state.dailyLogs[ymd].checked) || {};
+        const wList = ((state.workoutPlans && state.workoutPlans[stage] && state.workoutPlans[stage][day]) || []).map((t, i) => ({
+          key: `w_${stage}_${day}_${i}`,
+          text: t,
+          done: Boolean(checked[`w_${stage}_${day}_${i}`]),
+        }));
+        const sList = state.dailyRoutines
+          .filter((r) => Array.isArray(r.days) && r.days.includes(day))
+          .map((r) => ({ ...r, key: `r_${r.id}`, done: Boolean(checked[`r_${r.id}`]) }));
+        const total = wList.length + sList.length;
+        const done = wList.filter((x) => x.done).length + sList.filter((x) => x.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return { day, stage, wList, sList, total, done, pct };
+      }
+
+      // =========================================================================
+      // 5. FIREBASE AUTH & FIRESTORE REAL-TIME SYNC
+      // =========================================================================
+      function getSyncBadgeText() {
+        if (cloud.status === 'connected') return '🟢 실시간 동기화 연결됨';
+        if (cloud.status === 'syncing') return '🔄 동기화 중...';
+        if (cloud.status === 'error') return '🔴 오프라인/오류';
+        return '🟡 로컬 모드 (미연결)';
+      }
+
+      function updateSyncIndicators() {
+        const txt = getSyncBadgeText();
+        const hdr = document.getElementById('hdrSyncBadge');
+        const mdl = document.getElementById('syncModalStatus');
+        if (hdr) hdr.textContent = txt;
+        if (mdl) mdl.textContent = txt;
+
+        const outBox = document.getElementById('syncAuthOut');
+        const inBox = document.getElementById('syncAuthIn');
+        if (cloud.user) {
+          outBox.classList.add('hidden');
+          inBox.classList.remove('hidden');
+          document.getElementById('syncUserEmail').textContent = cloud.user.email || '로그인됨';
+          document.getElementById('syncUserUid').textContent = `UID: ${cloud.user.uid}`;
+        } else {
+          outBox.classList.remove('hidden');
+          inBox.classList.add('hidden');
+        }
+
+        const uidStr = cloud.user ? `"${cloud.user.uid}"` : '"여기에_내_UID_입력"';
+        document.getElementById('firestoreRulesArea').value = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId && request.auth.uid == ${uidStr};
+    }
+  }
+}`;
+      }
+
+      function parseFirebaseConfig(raw) {
+        const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+        // Try pure JSON first
+        try {
+          const obj = JSON.parse(raw.trim());
+          if (obj && obj.apiKey && obj.projectId) {
+            const clean = {};
+            keys.forEach((k) => { if (obj[k]) clean[k] = String(obj[k]).trim(); });
+            return clean;
+          }
+        } catch (e) {}
+
+        // Fallback regex extraction from JS snippet
+        const extracted = {};
+        keys.forEach((k) => {
+          const re = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+          const m = raw.match(re);
+          if (m && m[1]) extracted[k] = m[1].trim();
+        });
+        if (!extracted.apiKey || !extracted.projectId) {
+          throw new Error('apiKey와 projectId를 찾을 수 없습니다.');
+        }
+        return extracted;
+      }
+
+      function loadSavedFirebaseConfig() {
+        if (EMBEDDED_FIREBASE_CONFIG && EMBEDDED_FIREBASE_CONFIG.apiKey) {
+          return EMBEDDED_FIREBASE_CONFIG;
+        }
+        try {
+          const raw = localStorage.getItem(FB_CFG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+
+      function initFirebase(cfg) {
+        if (!cfg || !cfg.apiKey || typeof firebase === 'undefined') {
+          cloud.status = 'local';
+          updateSyncIndicators();
+          return;
+        }
+        try {
+          cloud.config = cfg;
+          if (!firebase.apps.length) {
+            cloud.app = firebase.initializeApp(cfg);
+          } else {
+            cloud.app = firebase.app();
+          }
+          cloud.auth = firebase.auth();
+          cloud.db = firebase.firestore();
+          cloud.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+          cloud.auth.onAuthStateChanged((user) => {
+            cloud.user = user || null;
+            if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+
+            if (PRIVACY_LOCK_MODE) {
+              const lockEl = document.getElementById('lock-screen');
+              const rootEl = document.getElementById('app-root');
+              if (user) {
+                lockEl.classList.add('hidden');
+                rootEl.classList.remove('hidden');
+              } else {
+                lockEl.classList.remove('hidden');
+                rootEl.classList.add('hidden');
+              }
+            }
+
+            if (user) {
+              subscribeFirestore(user.uid);
+            } else {
+              cloud.status = 'local';
+              updateSyncIndicators();
+            }
+          });
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          cloud.status = 'error';
+          updateSyncIndicators();
+        }
+      }
+
+      function subscribeFirestore(uid) {
+        cloud.status = 'syncing';
+        updateSyncIndicators();
+        const ref = cloud.db.collection('users').doc(uid).collection('planner').doc('state');
+        cloud.unsub = ref.onSnapshot((snap) => {
+          cloud.status = 'connected';
+          updateSyncIndicators();
+          if (snap.exists) {
+            const data = snap.data();
+            if (data && data.clientId === CLIENT_ID) return;
+            if (data && data.payload && (!state.updatedAt || (data.updatedAt || 0) >= state.updatedAt)) {
+              state = Object.assign(defaultState(), data.payload);
+              state.updatedAt = data.updatedAt || Date.now();
+              try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+              renderApp();
+            }
+          }
+        }, (err) => {
+          console.error('onSnapshot error:', err);
+          cloud.status = 'error';
+          updateSyncIndicators();
+        });
+      }
+
+      function scheduleCloudSave() {
+        clearTimeout(cloud.saveTimer);
+        cloud.status = 'syncing';
+        updateSyncIndicators();
+        cloud.saveTimer = setTimeout(async () => {
+          if (!cloud.user || !cloud.db) return;
+          try {
+            const ref = cloud.db.collection('users').doc(cloud.user.uid).collection('planner').doc('state');
+            await ref.set({
+              payload: state,
+              updatedAt: state.updatedAt || Date.now(),
+              clientId: CLIENT_ID,
+            });
+            cloud.status = 'connected';
+            updateSyncIndicators();
+          } catch (err) {
+            console.error('Cloud save error:', err);
+            cloud.status = 'error';
+            updateSyncIndicators();
+          }
+        }, 800);
+      }
+
+      async function forcePushToCloud() {
+        if (!cloud.user || !cloud.db) {
+          toast('먼저 1·2단계에서 로그인해 주세요.');
+          return;
+        }
+        cloud.status = 'syncing';
+        updateSyncIndicators();
+        try {
+          state.updatedAt = Date.now();
+          const ref = cloud.db.collection('users').doc(cloud.user.uid).collection('planner').doc('state');
+          await ref.set({ payload: state, updatedAt: state.updatedAt, clientId: CLIENT_ID });
+          cloud.status = 'connected';
+          updateSyncIndicators();
+          toast('로컬 데이터를 클라우드에 업로드했습니다.');
+        } catch (err) {
+          cloud.status = 'error';
+          updateSyncIndicators();
+          toast('업로드 실패: ' + err.message);
+        }
+      }
+
+      async function forcePullFromCloud() {
+        if (!cloud.user || !cloud.db) {
+          toast('먼저 1·2단계에서 로그인해 주세요.');
+          return;
+        }
+        cloud.status = 'syncing';
+        updateSyncIndicators();
+        try {
+          const ref = cloud.db.collection('users').doc(cloud.user.uid).collection('planner').doc('state');
+          const snap = await ref.get();
+          if (snap.exists && snap.data().payload) {
+            state = Object.assign(defaultState(), snap.data().payload);
+            state.updatedAt = snap.data().updatedAt || Date.now();
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+            renderApp();
+            toast('클라우드 데이터를 불러왔습니다.');
+          } else {
+            toast('클라우드에 저장된 데이터가 아직 없습니다.');
+          }
+          cloud.status = 'connected';
+          updateSyncIndicators();
+        } catch (err) {
+          cloud.status = 'error';
+          updateSyncIndicators();
+          toast('불러오기 실패: ' + err.message);
+        }
+      }
+
+      // =========================================================================
+      // 6. SAFE PUBLIC DEPLOYMENT EXPORT (PRIVACY SANITIZER)
+      // =========================================================================
+      function exportSafePublicHtml() {
+        const cfg = cloud.config || loadSavedFirebaseConfig();
+        if (!cfg || !cfg.apiKey) {
+          toast('먼저 1단계에서 Firebase 설정을 저장해 주세요.');
+          return;
+        }
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          // Clean dynamic runtime nodes
+          const appRoot = clone.querySelector('#app-root');
+          if (appRoot) appRoot.innerHTML = '';
+          const lockEl = clone.querySelector('#lock-screen');
+          if (lockEl) lockEl.classList.add('hidden');
+          clone.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+          const toastEl = clone.querySelector('#toast');
+          if (toastEl) toastEl.classList.remove('show');
+          ['#dynamic-manifest', '#dynamic-favicon', '#dynamic-apple-icon'].forEach((sel) => {
+            const el = clone.querySelector(sel);
+            if (el) el.remove();
+          });
+
+          const scriptEl = clone.querySelector('#main-script');
+          if (!scriptEl) throw new Error('main-script를 찾을 수 없습니다.');
+          let src = scriptEl.textContent;
+
+          const configReplacement =
+            `/*__EMBEDDED_CONFIG_START__*/\n` +
+            `      const EMBEDDED_FIREBASE_CONFIG = ${JSON.stringify(cfg)};\n` +
+            `      const PRIVACY_LOCK_MODE = true;\n` +
+            `      /*__EMBEDDED_CONFIG_END__*/`;
+
+          const emptyDataReplacement =
+            `/*__PERSONAL_DATA_START__*/\n` +
+            `      const DEFAULT_WORKOUT = { 1:{1:[],2:[],3:[],4:[]}, 2:{1:[],2:[],3:[],4:[]}, 3:{1:[],2:[],3:[],4:[]}, 4:{1:[],2:[],3:[],4:[]} };\n` +
+            `      const DEFAULT_EXAMS = [];\n` +
+            `      const DEFAULT_ROADMAP = [];\n` +
+            `      /*__PERSONAL_DATA_END__*/`;
+
+          src = src.replace(/\/\*__EMBEDDED_CONFIG_START__\*\/[\s\S]*?\/\*__EMBEDDED_CONFIG_END__\*\//, configReplacement);
+          src = src.replace(/\/\*__PERSONAL_DATA_START__\*\/[\s\S]*?\/\*__PERSONAL_DATA_END__\*\//, emptyDataReplacement);
+          scriptEl.textContent = src;
+
+          const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast('개인정보가 제거된 공개 배포용 index.html을 다운로드했습니다.');
+        } catch (err) {
+          console.error(err);
+          toast('내보내기 오류: ' + err.message);
+        }
+      }
+
+      // =========================================================================
+      // 7. RENDERING
+      // =========================================================================
+      function renderRoadmapRow(item, focusMonth = null) {
+        const meta = CATS[item.cat] || CATS.mil;
+        const isOverdue = focusMonth && !item.done && item.type === 'once' && item.endMonth < focusMonth;
+        const mTxt = item.startMonth === item.endMonth
+          ? item.startMonth.replace('-', '.')
+          : `${item.startMonth.replace('-', '.')}~${item.endMonth.slice(5)}`;
+        return `
+          <div class="task-row cat-${item.cat}">
+            <label class="chk-lbl">
+              <input type="checkbox" data-rm-toggle="${item.id}" ${item.done ? 'checked' : ''} />
+              <span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
+            </label>
+            <div class="task-body">
+              <div class="task-meta">
+                <span class="cat-pill pill-${item.cat}">${meta.label}</span>
+                <span class="type-pill">${item.type === 'ongoing' ? '진행과정' : '단발/기한'}</span>
+                <span class="month-txt">${mTxt}</span>
+                ${isOverdue ? '<span class="overdue-pill">지연</span>' : ''}
+              </div>
+              <div class="task-title ${item.done ? 'done' : ''}">${esc(item.title)}</div>
+              ${item.memo ? `<div class="task-memo">${esc(item.memo)}</div>` : ''}
+            </div>
+            <div class="task-acts">
+              <button type="button" data-rm-edit="${item.id}" class="act-btn">수정</button>
+              <button type="button" data-rm-del="${item.id}" class="act-btn del">삭제</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCommandTab() {
+        const ymd = ui.selectedDate;
+        const fm = ui.focusMonth;
+        const nextFm = addMonths(fm, 1);
+        const m = getDailyMetrics(ymd);
+
+        const urgent = state.roadmapItems
+          .filter((x) => !x.done && x.type === 'once' && x.startMonth <= fm)
+          .sort((a, b) => a.startMonth.localeCompare(b.startMonth));
+        const doneThisMonth = state.roadmapItems
+          .filter((x) => x.done && x.type === 'once' && x.startMonth <= fm && x.endMonth >= fm);
+        const ongoing = state.roadmapItems
+          .filter((x) => !x.done && x.type === 'ongoing' && x.startMonth <= fm && x.endMonth >= fm);
+        const nextItems = state.roadmapItems
+          .filter((x) => !x.done && x.startMonth === nextFm);
+
+        // 7-day heatmap bars
+        let hmBars = '';
+        for (let i = -6; i <= 0; i++) {
+          const dStr = addDays(ymd, i);
+          const dm = getDailyMetrics(dStr);
+          const h = Math.max(4, Math.round((dm.pct / 100) * 24));
+          const bg = dm.pct >= 80 ? '#10b981' : dm.pct >= 40 ? '#3b82f6' : dm.pct > 0 ? '#6366f1' : '#1f2937';
+          hmBars += `<button type="button" data-jump-date="${dStr}" class="hm-bar ${dStr === ymd ? 'active' : ''}" style="height:${h}px; background:${bg};" title="${dStr}: ${dm.pct}%"></button>`;
+        }
+
+        const circ = 150.8;
+        const offset = circ - (circ * m.pct) / 100;
+
+        const ddayHtml = DDAYS.map((t) => {
+          const d = diffDays(ymd, t.date);
+          const txt = d > 0 ? `D-${d}` : d === 0 ? 'D-Day' : `D+${Math.abs(d)}`;
+          return `<div class="dday-box"><span class="dday-lbl">${t.label}</span><span class="dday-num">${txt}</span></div>`;
+        }).join('');
+
+        const wDone = m.wList.filter((x) => x.done).length;
+        const sDone = m.sList.filter((x) => x.done).length;
+
+        return `
+          <section class="bento-grid">
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>근무 주기 & 날짜</span>
+                <button type="button" id="btnToday" class="btn btn-xs">오늘</button>
+              </div>
+              <div class="stepper">
+                <button type="button" id="btnPrevDay" class="step-btn">◀</button>
+                <span class="date-main">${prettyDate(ymd)}</span>
+                <button type="button" id="btnNextDay" class="step-btn">▶</button>
+              </div>
+              <select id="kpiShiftSel" class="shift-select">
+                ${[1, 2, 3, 4].map((d) => `<option value="${d}" ${m.day === d ? 'selected' : ''}>${SHIFTS[d]}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>오늘 실행률</span>
+                <span style="color:var(--c-edu);">${m.done} / ${m.total}</span>
+              </div>
+              <div class="ring-wrap">
+                <div style="position:relative; width:52px; height:52px;">
+                  <svg class="svg-ring" viewBox="0 0 60 60">
+                    <circle class="ring-bg" cx="30" cy="30" r="24" />
+                    <circle class="ring-fg" cx="30" cy="30" r="24" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                  </svg>
+                  <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:800;">${m.pct}%</span>
+                </div>
+                <div>
+                  <div style="font-size:0.68rem; color:var(--txt-2);">최근 7일 실행</div>
+                  <div class="heatmap-bars">${hmBars}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span>기준 월 포커스</span>
+                <span style="color:var(--txt-3);">NOW</span>
+              </div>
+              <div class="stepper">
+                <button type="button" id="btnPrevMo" class="step-btn">◀</button>
+                <span class="date-main">${fm.replace('-', '.')}</span>
+                <button type="button" id="btnNextMo" class="step-btn">▶</button>
+              </div>
+              <div class="focus-pills">
+                <div class="focus-pill"><span style="color:var(--txt-2);">단발</span><span style="color:var(--c-fit);">${urgent.length}건</span></div>
+                <div class="focus-pill"><span style="color:var(--txt-2);">진행</span><span style="color:var(--c-dev);">${ongoing.length}건</span></div>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-top"><span>핵심 D-Day</span><span style="color:var(--txt-3);">선택일 기준</span></div>
+              <div class="dday-grid">${ddayHtml}</div>
+            </div>
+          </section>
+
+          <section class="split-50">
+            <div class="col-stack">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title-group">
+                    <span class="card-title">🏋️ 오늘의 운동 루틴</span>
+                    <select id="cmdStageSel" class="stage-select">
+                      ${[1, 2, 3, 4].map((s) => `<option value="${s}" ${m.stage === s ? 'selected' : ''}>${STAGE_LABELS[s]}</option>`).join('')}
+                    </select>
+                    <span class="pill-tag">${SHIFTS[m.day]}</span>
+                  </div>
+                  <span class="pill-tag" style="color:#fda4af;">${wDone}/${m.wList.length}</span>
+                </div>
+                <div class="task-list">
+                  ${m.wList.length ? m.wList.map((w) => `
+                    <div class="task-row cat-fit">
+                      <label class="chk-lbl">
+                        <input type="checkbox" data-daily-toggle="${w.key}" ${w.done ? 'checked' : ''} />
+                        <span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
+                      </label>
+                      <div class="task-body"><div class="task-title ${w.done ? 'done' : ''}">${esc(w.text)}</div></div>
+                    </div>
+                  `).join('') : '<div class="empty-box">등록된 운동 루틴이 없습니다.</div>'}
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title-group">
+                    <span class="card-title">📚 오늘의 공부 · 개발 루틴</span>
+                    <span class="pill-tag">${m.day}일차</span>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <span class="pill-tag">${sDone}/${m.sList.length}</span>
+                    <button type="button" id="btnAddRt" class="btn btn-xs">+ 루틴 추가</button>
+                  </div>
+                </div>
+                <div class="task-list">
+                  ${m.sList.length ? m.sList.map((s) => `
+                    <div class="task-row cat-${s.cat}">
+                      <label class="chk-lbl">
+                        <input type="checkbox" data-daily-toggle="${s.key}" ${s.done ? 'checked' : ''} />
+                        <span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
+                      </label>
+                      <div class="task-body">
+                        <div class="task-meta">
+                          <span class="cat-pill pill-${s.cat}">${(CATS[s.cat] || CATS.dev).label}</span>
+                          <span class="month-txt">${s.days.length === 4 ? '매일' : s.days.map((d) => d + '일차').join('·')}</span>
+                        </div>
+                        <div class="task-title ${s.done ? 'done' : ''}">${esc(s.title)}</div>
+                        ${s.memo ? `<div class="task-memo">${esc(s.memo)}</div>` : ''}
+                      </div>
+                      <div class="task-acts">
+                        <button type="button" data-rt-edit="${s.id}" class="act-btn">수정</button>
+                        <button type="button" data-rt-del="${s.id}" class="act-btn del">삭제</button>
+                      </div>
+                    </div>
+                  `).join('') : `
+                    <div class="empty-box">
+                      <span>${m.day}일차 공부·개발 루틴이 비어 있습니다.</span>
+                      <button type="button" data-goto-tab="json" class="btn btn-xs">🧩 JSON 탭에서 루틴 한 번에 추가하기</button>
+                    </div>
+                  `}
+                </div>
+              </div>
+            </div>
+
+            <div class="col-stack">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title-group">
+                    <span class="card-title">🔥 지금 당장 처리할 단발/기한 작업</span>
+                    <span class="pill-tag" style="color:#fda4af;">${urgent.length}</span>
+                  </div>
+                  <button type="button" id="btnQuickAddRm" class="btn btn-xs">+ 추가</button>
+                </div>
+                <div class="task-list">
+                  ${urgent.length ? urgent.map((x) => renderRoadmapRow(x, fm)).join('') : `<div class="empty-box">🎉 ${fm.replace('-', '.')} 단발/기한 작업을 모두 완료했습니다!</div>`}
+                </div>
+                <details class="sub-fold">
+                  <summary>이번 달 완료한 단발 작업 (${doneThisMonth.length})</summary>
+                  <div class="task-list" style="margin-top:10px;">
+                    ${doneThisMonth.length ? doneThisMonth.map((x) => renderRoadmapRow(x)).join('') : '<div class="empty-box">완료한 단발 작업이 없습니다.</div>'}
+                  </div>
+                </details>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title-group">
+                    <span class="card-title">🔄 현재 진행 중인 과정</span>
+                    <span class="pill-tag" style="color:#c084fc;">${ongoing.length}</span>
+                  </div>
+                </div>
+                <div class="task-list">
+                  ${ongoing.length ? ongoing.map((x) => renderRoadmapRow(x)).join('') : '<div class="empty-box">이번 달 진행 중인 장기 과정이 없습니다.</div>'}
+                </div>
+                <details class="sub-fold">
+                  <summary>⏭️ 다음 달 임박 예정 (${nextFm.replace('-', '.')} · ${nextItems.length}건)</summary>
+                  <div class="task-list" style="margin-top:10px;">
+                    ${nextItems.length ? nextItems.map((x) => renderRoadmapRow(x)).join('') : '<div class="empty-box">다음 달 예정된 항목이 없습니다.</div>'}
+                  </div>
+                </details>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderRoadmapTab() {
+        const filtered = state.roadmapItems.filter((x) => {
+          if (ui.rmCat !== 'all' && x.cat !== ui.rmCat) return false;
+          if (ui.rmYear !== 'all' && !x.startMonth.startsWith(ui.rmYear)) return false;
+          if (ui.rmStatus === 'todo' && x.done) return false;
+          if (ui.rmStatus === 'done' && !x.done) return false;
+          return true;
+        }).sort((a, b) => a.startMonth.localeCompare(b.startMonth));
+
+        const groups = {};
+        filtered.forEach((x) => {
+          if (!groups[x.startMonth]) groups[x.startMonth] = [];
+          groups[x.startMonth].push(x);
+        });
+
+        return `
+          <section class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <div class="cat-pills-row">
+                <button type="button" data-rm-cat="all" class="filter-pill ${ui.rmCat === 'all' ? 'active' : ''}">전체</button>
+                ${Object.keys(CATS).map((k) => `<button type="button" data-rm-cat="${k}" class="filter-pill ${ui.rmCat === k ? 'active' : ''}">${CATS[k].label}</button>`).join('')}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="rmYearSel" class="ctrl-select">
+                  ${['all', '2026', '2027', '2028', '2029', '2030'].map((y) => `<option value="${y}" ${ui.rmYear === y ? 'selected' : ''}>${y === 'all' ? '전체 연도' : y + '년'}</option>`).join('')}
+                </select>
+                <select id="rmStatusSel" class="ctrl-select">
+                  <option value="all" ${ui.rmStatus === 'all' ? 'selected' : ''}>전체 상태</option>
+                  <option value="todo" ${ui.rmStatus === 'todo' ? 'selected' : ''}>미완료</option>
+                  <option value="done" ${ui.rmStatus === 'done' ? 'selected' : ''}>완료</option>
+                </select>
+                <button type="button" id="btnAddRmTab" class="btn btn-primary">+ 항목 추가</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="roadmap-grid">
+            ${Object.keys(groups).length ? Object.keys(groups).sort().map((ym) => {
+              const list = groups[ym];
+              const doneCnt = list.filter((x) => x.done).length;
+              return `
+                <div class="card">
+                  <div class="card-head">
+                    <span class="card-title">${ym.replace('-', '.')}</span>
+                    <span class="pill-tag">${doneCnt}/${list.length} 완료</span>
+                  </div>
+                  <div class="task-list">${list.map((x) => renderRoadmapRow(x)).join('')}</div>
+                </div>
+              `;
+            }).join('') : '<div class="card empty-box" style="grid-column:1/-1;">조건에 맞는 로드맵 항목이 없습니다.</div>'}
+          </section>
+        `;
+      }
+
+      function renderExamTab() {
+        const activeStage = Number(state.workoutStage) || 1;
+        const todayShift = getShiftForDate(ui.selectedDate);
+        const exams = state.exams || [];
+
+        return `
+          <section class="exam-grid">
+            ${exams.length ? exams.map((ex) => `
+              <div class="exam-item" style="border-left-color:${ex.color || '#10b981'};">
+                <strong style="color:${ex.color || '#10b981'};">${esc(ex.title)}</strong>
+                ${(ex.lines || []).map((l) => `<span>• ${esc(l)}</span>`).join('')}
+              </div>
+            `).join('') : '<div class="card empty-box" style="grid-column:1/-1;">등록된 시험 일정이 없습니다.</div>'}
+          </section>
+
+          <section class="card" style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label for="anchorInput">4일 교대근무 1일차 기준일</label>
+              <input id="anchorInput" type="date" class="ctrl-input" value="${state.shiftAnchorDate || '2026-12-09'}" />
+            </div>
+            <div class="field" style="flex:1; min-width:180px;">
+              <label for="examStageSel">현재 운동 단계</label>
+              <select id="examStageSel" class="ctrl-select">
+                ${[1, 2, 3, 4].map((s) => `<option value="${s}" ${activeStage === s ? 'selected' : ''}>${STAGE_LABELS[s]}</option>`).join('')}
+              </select>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span class="card-title">🏋️ 1~4단계 운동 루틴 전체표</span>
+                <span class="pill-tag" style="color:#fda4af;">현재 단계 · 오늘(${todayShift}일차) 하이라이트</span>
+              </div>
+            </div>
+            <div class="matrix-wrap">
+              <table class="w-matrix">
+                <thead>
+                  <tr>
+                    <th style="width:120px;">단계</th>
+                    <th>1일차 (16~22시 대기실)</th>
+                    <th>2일차 (16시 부대 기구)</th>
+                    <th>3일차 (퇴근·수면 후 집)</th>
+                    <th>4일차 (방 안 정통 PT 서킷)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[1, 2, 3, 4].map((st) => `
+                    <tr class="${st === activeStage ? 'active-row' : ''}">
+                      <td>${STAGE_LABELS[st]}</td>
+                      ${[1, 2, 3, 4].map((d) => {
+                        const arr = (state.workoutPlans && state.workoutPlans[st] && state.workoutPlans[st][d]) || [];
+                        return `<td class="${st === activeStage && d === todayShift ? 'active-cell' : ''}">${arr.map((t) => `• ${esc(t)}`).join('<br/>')}</td>`;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderJsonTab() {
+        return `
+          <section class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-head" style="margin-bottom:0;">
+              <span class="card-title">🧩 스마트 JSON 패치 추가</span>
+              <button type="button" id="btnCopyPromptTab" class="btn btn-emerald btn-xs">📋 다른 채팅방용 JSON 요청 프롬프트 복사</button>
+            </div>
+            <p style="font-size:0.78rem; color:var(--txt-2);">
+              공부·개발 채팅방에서 받은 JSON을 붙여넣으면 <strong>기존 체크 기록을 유지한 채</strong> 자동 병합됩니다.
+            </p>
+            <textarea id="jsonTabInput" class="ctrl-input code-area" style="min-height:190px;" placeholder='{
+  "dailyRoutines": [
+    { "title": "C++ 알고리즘 1문제 + Unity 실습", "cat": "dev", "days": [3, 4], "memo": "2시간" }
+  ],
+  "roadmapItems": [
+    { "title": "토익 800 달성", "cat": "lang", "type": "once", "startMonth": "2027-08", "endMonth": "2027-08", "memo": "" }
+  ]
+}'></textarea>
+            <div id="jsonTabFeedback" class="feedback hidden"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" id="btnSampleJsonTab" class="btn">샘플 채우기</button>
+              <button type="button" id="btnApplyJsonTab" class="btn btn-primary">검증 및 병합 적용</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderApp() {
+        const root = document.getElementById('app-root');
+        let contentHtml = '';
+        if (ui.tab === 'cmd') contentHtml = renderCommandTab();
+        else if (ui.tab === 'roadmap') contentHtml = renderRoadmapTab();
+        else if (ui.tab === 'exam') contentHtml = renderExamTab();
+        else contentHtml = renderJsonTab();
+
+        root.innerHTML = `
+          <header class="top-header">
+            <div class="header-inner">
+              <div class="brand">
+                <span class="brand-dot"></span>
+                <span class="brand-name">MASTER PLANNER OS</span>
+                <span class="brand-ver">v6.0</span>
+                <button id="hdrSyncBadge" type="button" class="sync-badge">${getSyncBadgeText()}</button>
+              </div>
+              <nav class="seg-nav">
+                <button type="button" data-goto-tab="cmd" class="seg-btn ${ui.tab === 'cmd' ? 'active' : ''}">⚡ 커맨드 센터</button>
+                <button type="button" data-goto-tab="roadmap" class="seg-btn ${ui.tab === 'roadmap' ? 'active' : ''}">🗺️ 4년 로드맵</button>
+                <button type="button" data-goto-tab="exam" class="seg-btn ${ui.tab === 'exam' ? 'active' : ''}">🏆 시험·운동표</button>
+                <button type="button" data-goto-tab="json" class="seg-btn ${ui.tab === 'json' ? 'active' : ''}">🧩 JSON 추가</button>
+              </nav>
+              <div class="util-bar desktop-only">
+                <button type="button" id="btnOpenSync" class="btn">☁️ 동기화</button>
+                <button type="button" id="btnOpenBackup" class="btn">💾 백업</button>
+                <button type="button" id="btnCopyAiSummary" class="btn btn-emerald">📋 AI요약</button>
+              </div>
+            </div>
+          </header>
+
+          <main class="main-wrap">${contentHtml}</main>
+
+          <nav class="mobile-nav">
+            <div class="mobile-nav-inner">
+              <button type="button" data-goto-tab="cmd" class="m-tab ${ui.tab === 'cmd' ? 'active' : ''}"><span class="m-ico">⚡</span><span>홈</span></button>
+              <button type="button" data-goto-tab="roadmap" class="m-tab ${ui.tab === 'roadmap' ? 'active' : ''}"><span class="m-ico">🗺️</span><span>로드맵</span></button>
+              <button type="button" data-goto-tab="exam" class="m-tab ${ui.tab === 'exam' ? 'active' : ''}"><span class="m-ico">🏆</span><span>운동·시험</span></button>
+              <button type="button" data-goto-tab="json" class="m-tab ${ui.tab === 'json' ? 'active' : ''}"><span class="m-ico">🧩</span><span>JSON</span></button>
+              <button type="button" id="btnMobileSync" class="m-tab"><span class="m-ico">☁️</span><span>동기화</span></button>
+            </div>
+          </nav>
+        `;
+      }
+
+      // =========================================================================
+      // 8. MODAL HELPERS & JSON PATCH
+      // =========================================================================
+      function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+      function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+      function openRmModal(id = null) {
+        const delBtn = document.getElementById('rmDelBtn');
+        if (id) {
+          const item = state.roadmapItems.find((x) => x.id === id);
+          if (!item) return;
+          document.getElementById('rmModalTitle').textContent = '로드맵 항목 수정';
+          document.getElementById('rmId').value = item.id;
+          document.getElementById('rmTitle').value = item.title;
+          document.getElementById('rmCat').value = item.cat;
+          document.getElementById('rmType').value = item.type;
+          document.getElementById('rmStart').value = item.startMonth;
+          document.getElementById('rmEnd').value = item.endMonth;
+          document.getElementById('rmMemo').value = item.memo || '';
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('rmModalTitle').textContent = '로드맵 항목 추가';
+          document.getElementById('rmId').value = '';
+          document.getElementById('rmTitle').value = '';
+          document.getElementById('rmCat').value = 'mil';
+          document.getElementById('rmType').value = 'once';
+          document.getElementById('rmStart').value = ui.focusMonth;
+          document.getElementById('rmEnd').value = ui.focusMonth;
+          document.getElementById('rmMemo').value = '';
+          delBtn.classList.add('hidden');
+        }
+        openModal('rmModal');
+      }
+
+      function openRtModal(id = null) {
+        const delBtn = document.getElementById('rtDelBtn');
+        const chks = document.querySelectorAll('input[name="rtDays"]');
+        if (id) {
+          const r = state.dailyRoutines.find((x) => x.id === id);
+          if (!r) return;
+          document.getElementById('rtModalTitle').textContent = '일일 루틴 수정';
+          document.getElementById('rtId').value = r.id;
+          document.getElementById('rtTitle').value = r.title;
+          document.getElementById('rtCat').value = r.cat;
+          document.getElementById('rtMemo').value = r.memo || '';
+          chks.forEach((c) => { c.checked = r.days.includes(Number(c.value)); });
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('rtModalTitle').textContent = '일일 공부 · 개발 루틴 추가';
+          document.getElementById('rtId').value = '';
+          document.getElementById('rtTitle').value = '';
+          document.getElementById('rtCat').value = 'dev';
+          document.getElementById('rtMemo').value = '';
+          chks.forEach((c) => { c.checked = true; });
+          delBtn.classList.add('hidden');
+        }
+        openModal('rtModal');
+      }
+
+      function openSyncModal() {
+        const saved = loadSavedFirebaseConfig();
+        document.getElementById('fbConfigInput').value = saved ? JSON.stringify(saved, null, 2) : '';
+        document.getElementById('fbConfigFeedback').classList.add('hidden');
+        document.getElementById('syncAuthFeedback').classList.add('hidden');
+        resetPushConfirm();
+        updateSyncIndicators();
+        openModal('syncModal');
+      }
+
+      function resetPushConfirm() {
+        const wrap = document.getElementById('pushConfirmWrap');
+        wrap.innerHTML = '<button id="btnAskPush" type="button" class="btn btn-xs">⬆️ 내 로컬 데이터를 클라우드로 올리기</button>';
+      }
+
+      function applyJsonPatch(raw) {
+        const fb = document.getElementById('jsonTabFeedback');
+        fb.classList.remove('hidden', 'ok', 'err');
+        let patch;
+        try {
+          patch = JSON.parse(raw.trim());
+          if (!patch || typeof patch !== 'object') throw new Error('JSON 객체가 아닙니다.');
+        } catch (err) {
+          fb.classList.add('err');
+          fb.textContent = '❌ JSON 파싱 오류: ' + err.message;
+          return;
+        }
+        let addRt = 0, addRm = 0;
+        if (Array.isArray(patch.dailyRoutines)) {
+          patch.dailyRoutines.forEach((it) => {
+            if (!it || !it.title) return;
+            const cat = CATS[it.cat || it.category] ? (it.cat || it.category) : 'dev';
+            const days = Array.isArray(it.days) ? it.days.map(Number).filter((d) => d >= 1 && d <= 4) : [1, 2, 3, 4];
+            if (!state.dailyRoutines.some((r) => r.title === it.title)) {
+              state.dailyRoutines.push({
+                id: 'rt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                title: String(it.title).trim(),
+                cat,
+                days: days.length ? days : [1, 2, 3, 4],
+                memo: String(it.memo || it.note || ''),
+              });
+              addRt++;
+            }
+          });
+        }
+        if (Array.isArray(patch.roadmapItems)) {
+          patch.roadmapItems.forEach((it) => {
+            if (!it || !it.title || !it.startMonth) return;
+            const cat = CATS[it.cat || it.category] ? (it.cat || it.category) : 'mil';
+            if (!state.roadmapItems.some((r) => r.title === it.title && r.startMonth === it.startMonth)) {
+              state.roadmapItems.push({
+                id: 'rm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                done: Boolean(it.done),
+                title: String(it.title).trim(),
+                cat,
+                type: it.type === 'ongoing' ? 'ongoing' : 'once',
+                startMonth: String(it.startMonth),
+                endMonth: String(it.endMonth || it.startMonth),
+                memo: String(it.memo || it.note || ''),
+              });
+              addRm++;
+            }
+          });
+        }
+        if (!addRt && !addRm) {
+          fb.classList.add('err');
+          fb.textContent = '⚠️ 새로 추가된 항목이 없습니다 (중복 또는 키 이름 확인).';
+          return;
+        }
+        saveState();
+        fb.classList.add('ok');
+        fb.textContent = `✅ 병합 완료! (일일 루틴 +${addRt}건, 로드맵 +${addRm}건)`;
+        toast('JSON 데이터가 병합되었습니다.');
+      }
+
+      // =========================================================================
+      // 9. EVENT DELEGATION & STATIC MODAL BINDINGS
+      // =========================================================================
+      function bindEvents() {
+        // Lock screen login
+        document.getElementById('lockLoginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('lockEmail').value.trim();
+          const pw = document.getElementById('lockPassword').value;
+          const errEl = document.getElementById('lockError');
+          errEl.classList.add('hidden');
+          try {
+            await cloud.auth.signInWithEmailAndPassword(email, pw);
+          } catch (err) {
+            errEl.textContent = '로그인 실패: 이메일 또는 비밀번호를 확인하세요.';
+            errEl.classList.remove('hidden');
+          }
+        });
+
+        // Roadmap form
+        document.getElementById('rmForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('rmId').value;
+          const title = document.getElementById('rmTitle').value.trim();
+          const cat = document.getElementById('rmCat').value;
+          const type = document.getElementById('rmType').value;
+          const startMonth = document.getElementById('rmStart').value;
+          let endMonth = document.getElementById('rmEnd').value;
+          const memo = document.getElementById('rmMemo').value.trim();
+          if (endMonth < startMonth) endMonth = startMonth;
+          if (id) {
+            const it = state.roadmapItems.find((x) => x.id === id);
+            if (it) Object.assign(it, { title, cat, type, startMonth, endMonth, memo });
+            toast('항목이 수정되었습니다.');
+          } else {
+            state.roadmapItems.push({ id: 'rm_' + Date.now(), done: false, title, cat, type, startMonth, endMonth, memo });
+            toast('항목이 추가되었습니다.');
+          }
+          saveState();
+          closeModal('rmModal');
+          renderApp();
+        });
+        document.getElementById('rmDelBtn').addEventListener('click', () => {
+          const id = document.getElementById('rmId').value;
+          state.roadmapItems = state.roadmapItems.filter((x) => x.id !== id);
+          saveState();
+          closeModal('rmModal');
+          renderApp();
+          toast('항목이 삭제되었습니다.');
+        });
+
+        // Routine form
+        document.getElementById('rtForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('rtId').value;
+          const title = document.getElementById('rtTitle').value.trim();
+          const cat = document.getElementById('rtCat').value;
+          const memo = document.getElementById('rtMemo').value.trim();
+          const days = Array.from(document.querySelectorAll('input[name="rtDays"]:checked')).map((c) => Number(c.value));
+          const finalDays = days.length ? days : [1, 2, 3, 4];
+          if (id) {
+            const r = state.dailyRoutines.find((x) => x.id === id);
+            if (r) Object.assign(r, { title, cat, days: finalDays, memo });
+            toast('루틴이 수정되었습니다.');
+          } else {
+            state.dailyRoutines.push({ id: 'rt_' + Date.now(), title, cat, days: finalDays, memo });
+            toast('루틴이 추가되었습니다.');
+          }
+          saveState();
+          closeModal('rtModal');
+          renderApp();
+        });
+        document.getElementById('rtDelBtn').addEventListener('click', () => {
+          const id = document.getElementById('rtId').value;
+          state.dailyRoutines = state.dailyRoutines.filter((x) => x.id !== id);
+          saveState();
+          closeModal('rtModal');
+          renderApp();
+          toast('루틴이 삭제되었습니다.');
+        });
+
+        // Sync Modal Actions
+        document.getElementById('btnSaveFbConfig').addEventListener('click', () => {
+          const fb = document.getElementById('fbConfigFeedback');
+          fb.classList.remove('hidden', 'ok', 'err');
+          try {
+            const cfg = parseFirebaseConfig(document.getElementById('fbConfigInput').value);
+            localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+            initFirebase(cfg);
+            fb.classList.add('ok');
+            fb.textContent = '✅ Firebase 설정이 저장되었습니다. 이제 2단계에서 로그인하세요.';
+            toast('Firebase 설정 저장 완료');
+          } catch (err) {
+            fb.classList.add('err');
+            fb.textContent = '❌ ' + err.message;
+          }
+        });
+        document.getElementById('btnClearFbConfig').addEventListener('click', () => {
+          localStorage.removeItem(FB_CFG_KEY);
+          if (cloud.auth && cloud.user) cloud.auth.signOut().catch(() => {});
+          cloud.config = null;
+          cloud.status = 'local';
+          document.getElementById('fbConfigInput').value = '';
+          updateSyncIndicators();
+          toast('Firebase 연결이 해제되었습니다.');
+        });
+        document.getElementById('btnSyncLogin').addEventListener('click', async () => {
+          const fb = document.getElementById('syncAuthFeedback');
+          fb.classList.remove('hidden', 'ok', 'err');
+          if (!cloud.auth) {
+            fb.classList.add('err');
+            fb.textContent = '먼저 1단계에서 Firebase 설정을 저장하세요.';
+            return;
+          }
+          try {
+            await cloud.auth.signInWithEmailAndPassword(
+              document.getElementById('syncEmail').value.trim(),
+              document.getElementById('syncPassword').value
+            );
+            fb.classList.add('ok');
+            fb.textContent = '✅ 로그인 성공! 실시간 동기화가 시작됩니다.';
+            toast('로그인되었습니다.');
+          } catch (err) {
+            fb.classList.add('err');
+            fb.textContent = '❌ 로그인 실패: ' + err.message;
+          }
+        });
+        document.getElementById('btnSyncLogout').addEventListener('click', async () => {
+          if (cloud.auth) await cloud.auth.signOut();
+          toast('로그아웃되었습니다.');
+        });
+        document.getElementById('btnPullCloud').addEventListener('click', forcePullFromCloud);
+        document.getElementById('btnExportSafeHtml').addEventListener('click', exportSafePublicHtml);
+        document.getElementById('btnCopyRules').addEventListener('click', () => {
+          copyText(document.getElementById('firestoreRulesArea').value);
+          toast('Firestore 보안 규칙이 복사되었습니다.');
+        });
+
+        // Backup Modal Actions
+        document.getElementById('btnCopyBackup').addEventListener('click', () => {
+          copyText(document.getElementById('backupArea').value);
+          toast('백업 JSON이 복사되었습니다.');
+        });
+        document.getElementById('btnDownloadBackup').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `master-planner-v6-${todayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast('백업 파일을 다운로드했습니다.');
+        });
+        document.getElementById('fileImportInput').addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(r.result);
+              if (!parsed || !Array.isArray(parsed.roadmapItems)) throw new Error();
+              state = Object.assign(defaultState(), parsed);
+              saveState();
+              closeModal('backupModal');
+              renderApp();
+              toast('백업 파일에서 복원되었습니다.');
+            } catch (err) {
+              toast('올바른 백업 파일이 아닙니다.');
+            }
+          };
+          r.readAsText(f);
+          e.target.value = '';
+        });
+        document.getElementById('btnRestoreRaw').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(document.getElementById('backupArea').value.trim());
+            if (!parsed || !Array.isArray(parsed.roadmapItems)) throw new Error();
+            state = Object.assign(defaultState(), parsed);
+            saveState();
+            closeModal('backupModal');
+            renderApp();
+            toast('데이터가 복원되었습니다.');
+          } catch (err) {
+            toast('JSON 형식이 올바르지 않습니다.');
+          }
+        });
+
+        // Global Delegated Clicks
+        document.body.addEventListener('click', (e) => {
+          const closeBtn = e.target.closest('[data-close]');
+          if (closeBtn) { closeModal(closeBtn.getAttribute('data-close')); return; }
+
+          const tabBtn = e.target.closest('[data-goto-tab]');
+          if (tabBtn) { ui.tab = tabBtn.getAttribute('data-goto-tab'); renderApp(); return; }
+
+          if (e.target.closest('#hdrSyncBadge') || e.target.closest('#btnOpenSync') || e.target.closest('#btnMobileSync')) {
+            openSyncModal(); return;
+          }
+          if (e.target.closest('#btnOpenBackup')) {
+            document.getElementById('backupArea').value = JSON.stringify(state, null, 2);
+            openModal('backupModal'); return;
+          }
+          if (e.target.closest('#btnCopyAiSummary')) {
+            const m = getDailyMetrics(ui.selectedDate);
+            const urgent = state.roadmapItems.filter((x) => !x.done && x.type === 'once' && x.startMonth <= ui.focusMonth);
+            const doneAll = state.roadmapItems.filter((x) => x.done).length;
+            const txt = [
+              `[MASTER PLANNER OS v6.0 | ${ui.selectedDate} | ${SHIFTS[m.day]}]`,
+              `- 오늘 실행률: ${m.pct}% (${m.done}/${m.total})`,
+              `- 4년 로드맵 진행률: ${doneAll}/${state.roadmapItems.length}`,
+              `- ${ui.focusMonth} 남은 단발 작업 (${urgent.length}건):`,
+              ...(urgent.length ? urgent.slice(0, 6).map((x) => `  · ${x.title} (${x.startMonth})`) : ['  · 없음']),
+            ].join('\n');
+            copyText(txt);
+            toast('AI 전달용 요약이 복사되었습니다.');
+            return;
+          }
+
+          if (e.target.id === 'btnPrevDay') { ui.selectedDate = addDays(ui.selectedDate, -1); renderApp(); return; }
+          if (e.target.id === 'btnNextDay') { ui.selectedDate = addDays(ui.selectedDate, 1); renderApp(); return; }
+          if (e.target.id === 'btnToday') { ui.selectedDate = todayStr(); renderApp(); return; }
+          if (e.target.id === 'btnPrevMo') { ui.focusMonth = addMonths(ui.focusMonth, -1); renderApp(); return; }
+          if (e.target.id === 'btnNextMo') { ui.focusMonth = addMonths(ui.focusMonth, 1); renderApp(); return; }
+          if (e.target.id === 'btnAddRt') { openRtModal(null); return; }
+          if (e.target.id === 'btnQuickAddRm' || e.target.id === 'btnAddRmTab') { openRmModal(null); return; }
+
+          if (e.target.id === 'btnAskPush') {
+            document.getElementById('pushConfirmWrap').innerHTML = `
+              <span style="font-size:0.72rem; color:#fda4af; font-weight:700;">클라우드를 덮어쓸까요?</span>
+              <button id="btnConfirmPush" type="button" class="btn btn-danger btn-xs">확인</button>
+              <button id="btnCancelPush" type="button" class="btn btn-xs">취소</button>
+            `;
+            return;
+          }
+          if (e.target.id === 'btnConfirmPush') { resetPushConfirm(); forcePushToCloud(); return; }
+          if (e.target.id === 'btnCancelPush') { resetPushConfirm(); return; }
+
+          if (e.target.id === 'btnCopyPromptTab') {
+            const p = `방금 정한 공부/개발 루틴이나 일정을 내 플래너에 바로 넣을 수 있게 아래 JSON 형식으로만 출력해줘.\n\n{\n  "dailyRoutines": [\n    { "title": "루틴 제목", "cat": "dev|lang|edu|mil|fit", "days": [1,2,3,4], "memo": "시간/메모" }\n  ],\n  "roadmapItems": [\n    { "title": "일정 제목", "cat": "dev|lang|edu|mil|fit", "type": "once|ongoing", "startMonth": "YYYY-MM", "endMonth": "YYYY-MM", "memo": "" }\n  ]\n}`;
+            copyText(p);
+            toast('JSON 요청 프롬프트가 복사되었습니다.');
+            return;
+          }
+          if (e.target.id === 'btnSampleJsonTab') {
+            document.getElementById('jsonTabInput').value = JSON.stringify({
+              dailyRoutines: [
+                { title: '영단어·JLPT 단어 30개 암기', cat: 'lang', days: [1, 2, 3, 4], memo: '20분' },
+                { title: 'C++ 알고리즘 1문제 + Unity 실습', cat: 'dev', days: [3, 4], memo: '2시간' },
+              ],
+            }, null, 2);
+            return;
+          }
+          if (e.target.id === 'btnApplyJsonTab') {
+            applyJsonPatch(document.getElementById('jsonTabInput').value);
+            return;
+          }
+
+          const jump = e.target.closest('[data-jump-date]');
+          if (jump) { ui.selectedDate = jump.getAttribute('data-jump-date'); renderApp(); return; }
+
+          const rmCat = e.target.closest('[data-rm-cat]');
+          if (rmCat) { ui.rmCat = rmCat.getAttribute('data-rm-cat'); renderApp(); return; }
+
+          const rmEdit = e.target.closest('[data-rm-edit]');
+          if (rmEdit) { openRmModal(rmEdit.getAttribute('data-rm-edit')); return; }
+
+          const rmDel = e.target.closest('[data-rm-del]');
+          if (rmDel) {
+            const id = rmDel.getAttribute('data-rm-del');
+            state.roadmapItems = state.roadmapItems.filter((x) => x.id !== id);
+            saveState();
+            renderApp();
+            toast('항목이 삭제되었습니다.');
+            return;
+          }
+
+          const rtEdit = e.target.closest('[data-rt-edit]');
+          if (rtEdit) { openRtModal(rtEdit.getAttribute('data-rt-edit')); return; }
+
+          const rtDel = e.target.closest('[data-rt-del]');
+          if (rtDel) {
+            const id = rtDel.getAttribute('data-rt-del');
+            state.dailyRoutines = state.dailyRoutines.filter((x) => x.id !== id);
+            saveState();
+            renderApp();
+            toast('루틴이 삭제되었습니다.');
+            return;
+          }
+        });
+
+        // Global Delegated Changes
+        document.body.addEventListener('change', (e) => {
+          const dChk = e.target.closest('[data-daily-toggle]');
+          if (dChk) {
+            const log = getDayLog(ui.selectedDate);
+            log.checked[dChk.getAttribute('data-daily-toggle')] = dChk.checked;
+            saveState();
+            renderApp();
+            return;
+          }
+          const rChk = e.target.closest('[data-rm-toggle]');
+          if (rChk) {
+            const it = state.roadmapItems.find((x) => x.id === rChk.getAttribute('data-rm-toggle'));
+            if (it) it.done = rChk.checked;
+            saveState();
+            renderApp();
+            return;
+          }
+          if (e.target.id === 'kpiShiftSel') {
+            getDayLog(ui.selectedDate).shiftOverride = Number(e.target.value);
+            saveState();
+            renderApp();
+            return;
+          }
+          if (e.target.id === 'cmdStageSel' || e.target.id === 'examStageSel') {
+            state.workoutStage = Number(e.target.value);
+            saveState();
+            renderApp();
+            return;
+          }
+          if (e.target.id === 'anchorInput' && e.target.value) {
+            state.shiftAnchorDate = e.target.value;
+            saveState();
+            renderApp();
+            toast('1일차 기준일이 변경되었습니다.');
+            return;
+          }
+          if (e.target.id === 'rmYearSel') { ui.rmYear = e.target.value; renderApp(); return; }
+          if (e.target.id === 'rmStatusSel') { ui.rmStatus = e.target.value; renderApp(); return; }
+        });
+
+        // Backdrop close
+        ['rmModal', 'rtModal', 'syncModal', 'backupModal'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+      }
+
+      // =========================================================================
+      // 10. INIT
+      // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        setupPWA();
+        loadLocalState();
+        bindEvents();
+
+        if (PRIVACY_LOCK_MODE) {
+          document.getElementById('lock-screen').classList.remove('hidden');
+          document.getElementById('app-root').classList.add('hidden');
+        }
+        renderApp();
+
+        const cfg = loadSavedFirebaseConfig();
+        if (cfg) initFirebase(cfg);
+      });
+    })();
+  </script>
+
+</body></html>
