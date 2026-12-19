@@ -1342,256 +1342,6 @@ ISA 납입 한도(연 2,000만 원): 월 50만–100만 원씩 넣고(연 600만
 만들어 두신 1.json에 아래 내용을 그대로 붙여넣어 저장하세요. (12월 군인공제회 100만 원 납입 완료 상태와 1월 시작 기준이 반영되어 있습니다.)
 
 JSON
-
-Tree
-
-코드
-
-{
-
-Copy path
-version
-:
-"5.0"
-
-Copy path
-
-profile
-:
-{
-
-Copy path
-title
-:
-"마스터 플래너 OS"
-
-Copy path
-routineStartDate
-:
-"2027-01-01"
-
-Copy path
-serviceEndMonth
-:
-"2030-10"
-
-Copy path
-monthlySalary
-:
-379
-
-Copy path
-fixedFamilySupport
-:
-50
-
-Copy path
-livingCap
-:
-150
-
-Copy path
-cmaFloor
-:
-300
-
-Copy path
-
-shift
-:
-{
-
-Copy path
-anchorDate
-:
-"2026-12-19"
-
-Copy path
-anchorDayType
-:
-1
-
-Copy path
-vacations
-:
-[]
-
-Copy path
-customResets
-:
-{}
-
-Copy path
-
-finance
-:
-{
-
-Copy path
-
-assets
-:
-[
-
-Copy path
-
-0
-:
-{ … }
-5 keys
-
-Copy path
-
-1
-:
-{ … }
-5 keys
-
-Copy path
-
-2
-:
-{ … }
-5 keys
-
-Copy path
-
-3
-:
-{ … }
-5 keys
-
-Copy path
-
-plans
-:
-[
-
-Copy path
-
-0
-:
-{ … }
-7 keys
-
-Copy path
-
-1
-:
-{ … }
-7 keys
-
-Copy path
-
-2
-:
-{ … }
-7 keys
-
-Copy path
-
-lumpSums
-:
-{
-
-Copy path
-includeRetirement
-:
-true
-
-Copy path
-retirementAmount
-:
-1220
-
-Copy path
-includeBonus
-:
-true
-
-Copy path
-bonusAnnualInvest
-:
-380
-
-Copy path
-includeIncentive
-:
-false
-
-Copy path
-incentiveAmount
-:
-1000
-
-Copy path
-monthlyBudgets
-:
-{}
-
-Copy path
-expenses
-:
-{}
-
-Copy path
-settlements
-:
-{}
-
-Copy path
-
-workouts
-:
-{
-
-Copy path
-
-day1
-:
-{
-
-Copy path
-title
-:
-"1일차 · 부대 헬스장 (16시 이후)"
-
-Copy path
-
-items
-:
-[ … ]
-항목 5개
-
-Copy path
-
-day4
-:
-{
-
-Copy path
-title
-:
-"4일차 · 집 맨몸운동 (휴식일)"
-
-Copy path
-
-items
-:
-[ … ]
-항목 4개
-
-Copy path
-calendarChecks
-:
-{}
-
-Copy path
-workoutChecks
-:
-{}
-
-Copy path
 2. index.html (모바일 최적화 최종본)
 기존 index.html을 아래 코드로 교체하시면 됩니다. 1.json과 같은 폴더에 두시면 자동으로 연동됩니다.
 
@@ -3351,6 +3101,26 @@ index.html
 
 기존 저장소에 index.html을 교체해 올리신 뒤, 로그인해서 기존 데이터가 정상적으로 불러와지는지 확인해 보시고 추가로 손보고 싶은 디테일이 있으면 바로 말씀해 주세요.
 
+고쳐
+
+정상적인 플래너 HTML 파일(index-v7.html)을 다시 준비했습니다.
+
+HTML 아이콘
+index-v7
+ HTML 
+지금 화면에 글자가 가득 깨져서 나오는 이유는 플래너 코드 오류가 아니라, Gemini 웹페이지 자체(왼쪽 채팅 목록 + 대화 내용)가 HTML로 저장되어 올라갔기 때문입니다. 다운로드 버튼 대신 브라우저에서 Ctrl + S를 누르거나, 파일 링크를 우클릭해서 "다른 이름으로 링크 저장"을 하면 실제 파일이 아니라 Gemini 화면 자체가 저장됩니다.   
+image_a34446.png
+
+아래 순서대로 바꾸면 바로 정상 화면이 뜹니다.
+
+파일 다운로드: 위에 생성된 index-v7.html 카드를 그냥 왼쪽 클릭(또는 다운로드 아이콘 클릭)해서 받으세요. (절대 우클릭 저장이나 Ctrl + S 하지 마세요.)
+
+정상 파일 확인 (3초 컷): 받은 파일을 메모장으로 열었을 때 맨 위에 <!DOCTYPE html>과 <title>MASTER PLANNER OS v7.0</title>가 보이면 정상입니다. (만약 Gemini 에이전트 같은 글자가 보이면 잘못 받아진 겁니다.)
+
+GitHub 교체: 파일 이름을 index.html로 바꾼 뒤 GitHub 저장소에 덮어쓰기 커밋하고, 1분 뒤 Ctrl + Shift + R로 강력 새로고침하시면 로그인 잠금 화면과 플래너가 정상적으로 뜹니다.
+
+혹시 클릭해서 받아도 파일이 계속 이상하게 저장된다면 말씀해 주세요. 바로 복사해서 GitHub Edit this file에 붙여넣으실 수 있게 처리해 드릴게요.
+
 
 
 
@@ -3359,7 +3129,7 @@ index.html
 
 Gemini는 AI이며 인물 등에 관한 정보 제공 시 실수를 할 수 있습니다. 개인 정보 보호 및 Gemini새 창에서 열기
 
-Structuring mobile navigation and schedule calculation logic
+Investigating how a screenshot was generated
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -6517,5 +6287,5 @@ Structuring mobile navigation and schedule calculation logic
   </script>
 </body>
 </html>
-index.html
-index.html 항목을 표시하는 중입니다.
+index-v7.html
+index-v7.html 항목을 표시하는 중입니다.
