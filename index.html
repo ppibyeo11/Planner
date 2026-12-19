@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="플래너">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>MASTER PLANNER OS v7.0</title>
+  <title>MASTER PLANNER OS v7.1</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1047,10 +1047,10 @@
       };
       const SHIFT_SHORT = { 1: '출근', 2: '주간', 3: '퇴근', 4: '휴식', V: '휴가' };
       const STAGE_LABELS = {
-        1: '1단계 (12~1월)',
-        2: '2단계 (1~2월)',
-        3: '3단계 (2~3월)',
-        4: '4단계 (3~4월)',
+        1: '1단계 (1월)',
+        2: '2단계 (2월)',
+        3: '3단계 (3월)',
+        4: '4단계 (4월~)',
       };
 
       function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1088,6 +1088,29 @@
       function esc(s) {
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
+      function formatWorkoutItem(item) {
+        if (item === null || item === undefined) return { title: '', sub: '' };
+        if (typeof item === 'string' || typeof item === 'number') return { title: String(item), sub: '' };
+        if (typeof item === 'object') {
+          const title = item.title || item.name || item.text || item.exercise || item.label || item.workout || '';
+          const parts = [];
+          if (item.sets && item.reps) parts.push(`${item.sets}세트 × ${item.reps}`);
+          else {
+            if (item.sets) parts.push(String(item.sets));
+            if (item.reps) parts.push(String(item.reps));
+          }
+          const extra = item.detail || item.memo || item.desc || item.description || item.note || item.sub || item.target || item.time || '';
+          if (extra) parts.push(String(extra));
+          const sub = parts.join(' · ');
+          if (title) return { title: String(title), sub };
+          const vals = Object.entries(item)
+            .filter(([k, v]) => !['id', 'key', 'done', 'checked', 'completed', 'order', 'index'].includes(k) && (typeof v === 'string' || typeof v === 'number') && String(v).trim() !== '')
+            .map(([, v]) => String(v).trim());
+          if (vals.length) return { title: vals[0], sub: vals.slice(1).join(' · ') };
+          return { title: JSON.stringify(item), sub: '' };
+        }
+        return { title: String(item), sub: '' };
+      }
       function copyText(text) {
         const ta = document.createElement('textarea');
         ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -1116,6 +1139,7 @@
       function defaultState() {
         return {
           shiftAnchorDate: '2026-12-09',
+          routineStartDate: '2027-01-01',
           workoutStage: 1,
           workoutPlans: JSON.parse(JSON.stringify(DEFAULT_WORKOUT)),
           exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
@@ -1254,11 +1278,16 @@
         const finDone = Boolean(state.routineChecks && state.routineChecks[ymd]);
 
         const wRaw = (day === 'V') ? [] : ((state.workoutPlans && state.workoutPlans[stage] && state.workoutPlans[stage][day]) || []);
-        const wList = wRaw.map((t, i) => ({
-          key: `w_${stage}_${day}_${i}`,
-          text: t,
-          done: Boolean(checked[`w_${stage}_${day}_${i}`]),
-        }));
+        const wList = wRaw.map((t, i) => {
+          const parsed = formatWorkoutItem(t);
+          return {
+            key: `w_${stage}_${day}_${i}`,
+            title: parsed.title,
+            sub: parsed.sub,
+            text: parsed.sub ? `${parsed.title} (${parsed.sub})` : parsed.title,
+            done: Boolean(checked[`w_${stage}_${day}_${i}`]),
+          };
+        });
         const sList = (day === 'V' ? [] : state.dailyRoutines.filter((r) => Array.isArray(r.days) && r.days.includes(day)))
           .map((r) => ({ ...r, key: `r_${r.id}`, done: Boolean(checked[`r_${r.id}`]) }));
 
@@ -1772,6 +1801,7 @@
                       ${[1, 2, 3, 4].map((s) => `<option value="${s}" ${m.stage === s ? 'selected' : ''}>${STAGE_LABELS[s]}</option>`).join('')}
                     </select>
                     <span class="pill-tag">${SHIFT_SHORT[m.day]}</span>
+                    ${(() => { const dLeft = diffDays(ymd, state.routineStartDate || '2027-01-01'); return dLeft > 0 ? `<span class="pill-tag" style="color:#fde047; border-color:rgba(234,179,8,0.35);">1/1 개시 D-${dLeft}</span>` : ''; })()}
                   </div>
                   <span class="pill-tag" style="color:#fda4af;">${wDone}/${m.wList.length}</span>
                 </div>
@@ -1779,7 +1809,7 @@
                 <button type="button" id="btnToggleWorkoutDrawer" class="workout-compact-bar">
                   <div style="flex:1; min-width:0;">
                     <div style="font-size:0.75rem; font-weight:700; margin-bottom:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                      ${m.day === 'V' ? '🏖️ 휴가일 · 가볍게 회복하세요' : (m.wList.length ? `${esc(m.wList[0].text)}${m.wList.length > 1 ? ` 외 ${m.wList.length - 1}개` : ''}` : '등록된 운동 없음 (운동·시험 탭에서 추가)')}
+                      ${m.day === 'V' ? '🏖️ 휴가일 · 가볍게 회복하세요' : (m.wList.length ? `${esc(m.wList[0].title)}${m.wList.length > 1 ? ` 외 ${m.wList.length - 1}개` : ''}` : '등록된 운동 없음 (운동·시험 탭에서 추가)')}
                     </div>
                     <div class="pbar-track"><div class="pbar-fill fit" style="width:${wPct}%;"></div></div>
                   </div>
@@ -1794,7 +1824,10 @@
                           <input type="checkbox" data-daily-toggle="${w.key}" ${w.done ? 'checked' : ''} />
                           <span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
                         </label>
-                        <div class="task-body"><div class="task-title ${w.done ? 'done' : ''}">${esc(w.text)}</div></div>
+                        <div class="task-body">
+                          <div class="task-title ${w.done ? 'done' : ''}">${esc(w.title)}</div>
+                          ${w.sub ? `<div class="task-memo">${esc(w.sub)}</div>` : ''}
+                        </div>
                       </div>
                     `).join('') : '<div class="empty-box"><span>운동 루틴이 비어 있습니다.</span><button type="button" data-goto-tab="exam" class="btn btn-xs">운동·시험 탭에서 추가하기</button></div>'}
                   </div>
@@ -2267,17 +2300,21 @@
                       <button type="button" data-exam-del="${idx}" class="act-btn del">삭제</button>
                     </div>
                   </div>
-                  ${(ex.lines || []).map((l) => `<span>• ${esc(l)}</span>`).join('')}
+                  ${(ex.lines || []).map((l) => `<span>• ${esc(typeof l === 'object' ? formatWorkoutItem(l).title : l)}</span>`).join('')}
                 </div>`).join('') : '<div class="empty-box" style="grid-column:1/-1;">등록된 시험 일정이 없습니다.</div>'}
             </div>
           </section>
 
           <section class="card" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
-            <div class="field" style="flex:1; min-width:170px;">
+            <div class="field" style="flex:1; min-width:150px;">
               <label for="anchorInput">4일 교대근무 1일차 기준일</label>
               <input id="anchorInput" type="date" class="ctrl-input" value="${state.shiftAnchorDate || '2026-12-09'}" />
             </div>
-            <div class="field" style="flex:1; min-width:170px;">
+            <div class="field" style="flex:1; min-width:150px;">
+              <label for="routineStartInput">루틴 본격 시작일 (D-Day)</label>
+              <input id="routineStartInput" type="date" class="ctrl-input" value="${state.routineStartDate || '2027-01-01'}" />
+            </div>
+            <div class="field" style="flex:1; min-width:150px;">
               <label for="examStageSel">현재 적용 중인 운동 단계</label>
               <select id="examStageSel" class="ctrl-select">
                 ${[1, 2, 3, 4].map((s) => `<option value="${s}" ${activeStage === s ? 'selected' : ''}>${STAGE_LABELS[s]}</option>`).join('')}
@@ -2307,14 +2344,20 @@
                       <button type="button" data-w-add="${viewStage}:${d}" class="btn btn-xs">+ 운동 추가</button>
                     </div>
                     <div class="task-list">
-                      ${arr.length ? arr.map((txt, idx) => `
+                      ${arr.length ? arr.map((item, idx) => {
+                        const f = formatWorkoutItem(item);
+                        return `
                         <div class="task-row cat-fit" style="padding:7px 9px;">
-                          <div class="task-body"><div class="task-title">${esc(txt)}</div></div>
+                          <div class="task-body">
+                            <div class="task-title">${esc(f.title)}</div>
+                            ${f.sub ? `<div class="task-memo">${esc(f.sub)}</div>` : ''}
+                          </div>
                           <div class="task-acts">
                             <button type="button" data-w-edit="${viewStage}:${d}:${idx}" class="act-btn">수정</button>
                             <button type="button" data-w-del="${viewStage}:${d}:${idx}" class="act-btn del">삭제</button>
                           </div>
-                        </div>`).join('') : '<div class="empty-box" style="padding:10px;">등록된 운동 없음</div>'}
+                        </div>`;
+                      }).join('') : '<div class="empty-box" style="padding:10px;">등록된 운동 없음</div>'}
                     </div>
                   </div>`;
               }).join('')}
@@ -2338,7 +2381,7 @@
               <div class="brand">
                 <span class="brand-dot"></span>
                 <span class="brand-name">MASTER PLANNER OS</span>
-                <span class="brand-ver">v7.0</span>
+                <span class="brand-ver">v7.1</span>
                 <button id="hdrSyncBadge" type="button" class="sync-badge">${getSyncBadgeText()}</button>
               </div>
               <nav class="seg-nav">
@@ -2853,7 +2896,7 @@
             const proj = computeFinanceProjection();
             const urgent = state.roadmapItems.filter((x) => !x.done && x.type === 'once' && x.startMonth <= ui.focusMonth);
             const txt = [
-              `[MASTER PLANNER OS v7.0 | ${ui.selectedDate} | ${SHIFTS[m.day]}]`,
+              `[MASTER PLANNER OS v7.1 | ${ui.selectedDate} | ${SHIFTS[m.day]}]`,
               `- 일간 실행률: ${m.pct}% (${m.done}/${m.total})`,
               `- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상(${proj.endMonth}): ${fmtMan(proj.finalTotal)}`,
               `- ${ui.focusMonth} 남은 단발 작업 (${urgent.length}건):`,
@@ -3015,7 +3058,9 @@
           if (wEdit) {
             const [st, d, idx] = wEdit.getAttribute('data-w-edit').split(':').map(Number);
             const cur = state.workoutPlans[st][d][idx];
-            const next = prompt('운동 내용을 수정하세요:', cur);
+            const f = formatWorkoutItem(cur);
+            const curStr = f.sub ? `${f.title} (${f.sub})` : f.title;
+            const next = prompt('운동 내용을 수정하세요:', curStr);
             if (next !== null && next.trim()) {
               state.workoutPlans[st][d][idx] = next.trim();
               saveState(); renderApp(); toast('수정되었습니다.');
@@ -3122,6 +3167,10 @@
           if (e.target.id === 'anchorInput' && e.target.value) {
             state.shiftAnchorDate = e.target.value;
             saveState(); renderApp(); toast('1일차 기준일이 변경되었습니다.'); return;
+          }
+          if (e.target.id === 'routineStartInput' && e.target.value) {
+            state.routineStartDate = e.target.value;
+            saveState(); renderApp(); toast('루틴 시작일이 변경되었습니다.'); return;
           }
           if (e.target.id === 'rmStatusSel') { ui.rmStatus = e.target.value; renderApp(); return; }
         });
