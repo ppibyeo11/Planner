@@ -1,1 +1,66 @@
 
+{
+  "version": "5.0",
+  "profile": {
+    "title": "마스터 플래너 OS",
+    "routineStartDate": "2027-01-01",
+    "serviceEndMonth": "2030-10",
+    "monthlySalary": 379,
+    "fixedFamilySupport": 50,
+    "livingCap": 150,
+    "cmaFloor": 300
+  },
+  "shift": {
+    "anchorDate": "2026-12-19",
+    "anchorDayType": 1,
+    "vacations": [],
+    "customResets": {}
+  },
+  "finance": {
+    "assets": [
+      { "id": "a1", "name": "CMA 비상금", "amount": 300, "rate": 3.0, "note": "300만 절대 비상금 / 초과분 자유사용" },
+      { "id": "a2", "name": "군인공제회 (누적)", "amount": 100, "rate": 5.5, "note": "12월 납입분 반영" },
+      { "id": "a3", "name": "중개형 ISA", "amount": 0, "rate": 8.0, "note": "미국 S&P500 / 나스닥100" },
+      { "id": "a4", "name": "청년 주택청약", "amount": 0, "rate": 3.5, "note": "월 2만 원 자동납입" }
+    ],
+    "plans": [
+      { "id": "p1", "name": "군인공제회", "monthly": 100, "rate": 5.5, "startMonth": "2027-01", "endMonth": "2030-10", "active": true },
+      { "id": "p2", "name": "청년 주택청약", "monthly": 2, "rate": 3.5, "startMonth": "2027-01", "endMonth": "2030-10", "active": true },
+      { "id": "p3", "name": "중개형 ISA (청년미래적금 전까지 100만)", "monthly": 100, "rate": 8.0, "startMonth": "2027-01", "endMonth": "2030-10", "active": true }
+    ],
+    "lumpSums": {
+      "includeRetirement": true,
+      "retirementAmount": 1220,
+      "includeBonus": true,
+      "bonusAnnualInvest": 380,
+      "includeIncentive": false,
+      "incentiveAmount": 1000
+    },
+    "monthlyBudgets": {},
+    "expenses": {},
+    "settlements": {}
+  },
+  "workouts": {
+    "day1": {
+      "title": "1일차 · 부대 헬스장 (16시 이후)",
+      "items": [
+        { "id": "w1", "name": "체스트 프레스", "detail": "3세트 × 12회" },
+        { "id": "w2", "name": "랫 풀다운", "detail": "3세트 × 12회" },
+        { "id": "w3", "name": "레그 프레스", "detail": "3세트 × 12회" },
+        { "id": "w4", "name": "숄더 프레스", "detail": "3세트 × 12회" },
+        { "id": "w5", "name": "경사 걷기 유산소", "detail": "15분" }
+      ]
+    },
+    "day4": {
+      "title": "4일차 · 집 맨몸운동 (휴식일)",
+      "items": [
+        { "id": "w6", "name": "푸쉬업 (정자세)", "detail": "4세트 × 12회" },
+        { "id": "w7", "name": "맨몸 스쿼트", "detail": "4세트 × 15회" },
+        { "id": "w8", "name": "플랭크", "detail": "3세트 × 45초" },
+        { "id": "w9", "name": "전신 스트레칭", "detail": "10분" }
+      ]
+    }
+  },
+  "calendarChecks": {},
+  "workoutChecks": {}
+}
