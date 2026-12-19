@@ -1,144 +1,1637 @@
-{
-  "elementalFusions": [
-    {
-      "id": "combustion",
-      "nameKr": "폭발 (Combustion)",
-      "formula": ["부식", "화염"],
-      "color": "#f97316",
-      "effect": "즉발 광역 폭발 (무기 공격력 200% 단일 + 반경 5m 100%, 자체 쿨 0.12초)",
-      "bestFor": "단발 고화력·보스 폭딜·잡몹 순삭 (프린스, 리)"
-    },
-    {
-      "id": "miasma",
-      "nameKr": "독기 (Miasma)",
-      "formula": ["부식", "전격"],
-      "color": "#a855f7",
-      "effect": "최대 체력 비례 고정 도트 (초당 일반 9% / 엘리트 0.75% / 보스 0.3%, 최대 9스택)",
-      "bestFor": "윤회 고난도 체력 돼지 몹·연사 무기 (프린스, 레이 루오)"
-    },
-    {
-      "id": "manipulation",
-      "nameKr": "조종 (Manipulation)",
-      "formula": ["화염", "전격"],
-      "color": "#38bdf8",
-      "effect": "적이 주변 몬스터를 공격하게 만듦 (아군 어그로 분산)",
-      "bestFor": "솔플 생존·엘리트 웨이브 제어·원거리 저격 빌드"
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>마스터 플래너 OS</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --border: #263453;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --radius: 14px;
     }
-  ],
-  "geminiInscriptions": [
-    {
-      "id": "element",
-      "nameKr": "속성 공유",
-      "tier": "S",
-      "rule": "두 무기의 속성 및 상태이상 발동 확률을 서로 공유",
-      "combo": "고확률 속성 무기(근접/화염·전기) + 고속 연사 무기(건틀릿/SMG)",
-      "tip": "무기 스왑 없이 폭발·독기·조종 3융합을 동시에 터뜨리는 만능 종결 각인"
-    },
-    {
-      "id": "spore",
-      "nameKr": "포자 (Spores)",
-      "tier": "S",
-      "rule": "적중 시 양쪽 무기 탄환(투사체) 수만큼 포자 심기 → 30스택 시 추가 무기 피해",
-      "combo": "초고속 연사 주무기(무지개/천사/주입기) + 다탄환 샷건 보조(아르고스/지옥/야생사냥)",
-      "tip": "에임 부담이 적고 보스·잡몹 모두 녹이는 전 영웅 공용 치트키 조합"
-    },
-    {
-      "id": "critx",
-      "nameKr": "치명타 배율 공유",
-      "tier": "S",
-      "rule": "두 무기의 치명타 배율 합산 (안정성 -50%, 예: 2.5x + 4.2x - 2x = 4.7x)",
-      "combo": "고연사/다탄환 주무기 + 고배율 저격총 보조(스트라이크 윙 5x / 번개 찰나 4.5x)",
-      "tip": "약점 타격·확정 치명타 빌드(레이 루오, 린, 피치)의 딜 고점 극대화"
-    },
-    {
-      "id": "magazine",
-      "nameKr": "탄창 공유",
-      "tier": "A",
-      "rule": "탄창 용량 합산 + 사격/적중 시 스택(최대 공유 탄창만큼, 스택당 무기딜 +0.75%)",
-      "combo": "데몬 로어(재장전 시 스택 초기화 방지) + 대용량 SMG/기관총",
-      "tip": "재장전 없이 계속 쏘는 무한 탄창·오백 쌍수 빌드와 찰떡궁합"
-    },
-    {
-      "id": "explosion",
-      "nameKr": "다중 폭발",
-      "tier": "A",
-      "rule": "잔탄 비례 폭발 범위 증가 + 보조 무기 폭발 범위 대비 비율만큼 추가 폭발",
-      "combo": "폭발 무기 + 초대형 폭발 범위 런처(호랑이 대포 등)",
-      "tip": "오백(아오 바이), 롱 등 폭발 특화 영웅의 광역 화력 증폭"
-    },
-    {
-      "id": "oneshot",
-      "nameKr": "단발 탄창",
-      "tier": "B",
-      "rule": "탄창 1발 고정, 재장전 시 5초간 무기딜 +50%(최대 +150%) + 재장전 단축/행운일격",
-      "combo": "단발 고화력 저격총·샷건 (자동 연사 무기에는 등장 불가)",
-      "tip": "한 발에 모든 걸 거는 죽창 저격·재장전 트리거 빌드 전용"
-    },
-    {
-      "id": "weapon-resource",
-      "nameKr": "무기 스킬 자원 공유",
-      "tier": "A",
-      "rule": "두 무기 스킬 자원 최대치를 절반 합산, 자원 5% 소모당 15초간 최종 무기딜 +6%(최대 +150%)",
-      "combo": "무기 스킬(차지·게이지) 의존도가 높은 신규 무기·특수 무기 조합",
-      "tip": "무기 스킬을 자주 돌리는 빌드에서 최종 피해 곱연산을 챙기기 좋음"
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 14px; line-height: 1.45;
     }
-  ],
-  "topScrolls": [
-    { "nameKr": "고급 탄약고", "tier": "S", "tag": "탄약/연사", "effect": "탄창 대신 예비 탄약을 바로 소모(재장전 생략) · 연사/데몬로어 0티어" },
-    { "nameKr": "강화·저주 스크롤 시너지 (악의/광기)", "tier": "S", "tag": "딜증폭", "effect": "저주 스크롤 보유 수에 비례해 피해 증가 · 영계 연결(악성 오라)과 시너지" },
-    { "nameKr": "원소 탄창 / 정령의 구속 / 정령의 힘", "tier": "S", "tag": "원소", "effect": "속성 발동·속성 피해·확산 강화 · 프린스/리/속성 공유 빌드 필수" },
-    { "nameKr": "마그네틱 코일 / 화염 고리 / 산성 영역", "tier": "A", "tag": "원소/근접", "effect": "주변 10m 자동 상태이상 부여 · 3종 또는 원소 스크롤 조합 시 쿨 75% 감소" },
-    { "nameKr": "불굴의 육체 / 초월적 실드", "tier": "S", "tag": "생존", "effect": "체력을 1로 줄이는 대신 실드 대폭 강화 또는 피격 중 실드 회복 · 실드 영웅 필수" },
-    { "nameKr": "영혼의 광기 / 이중 기쁨 / 부단한 노력", "tier": "S", "tag": "스킬", "effect": "보조 스킬 소모·충전·무료 시전 확률 제공 · Q/E 스킬 몰빵 빌드 핵심" },
-    { "nameKr": "신속한 발걸음 / 깃털 신발", "tier": "A", "tag": "기동", "effect": "이동 속도·대시 쿨감 증가 · 고난도 생존 및 천세 공격력 직결" },
-    { "nameKr": "행운의 룰렛 / 날카로운 눈", "tier": "S", "tag": "치명/행운", "effect": "행운 일격 확률 및 치명타 배율 대폭 상승 · 무기 빌드 핵심 곱연산" }
-  ],
-  "weapons": [
-    { "nameKr": "썬더 / 레이저 건틀릿", "cat": "주입기", "role": "무반동·무한사거리 빔 · 속성 공유/포자 셔틀 최강", "pair": "근접 속성무기(속성 공유) 또는 아르고스(포자)" },
-    { "nameKr": "무지개 (Rainbow)", "cat": "주입기", "role": "자동 조준 빔 · 에임 신경 안 쓰고 포자 30스택 폭격", "pair": "아르고스 / 지옥 (포자 쌍자)" },
-    { "nameKr": "아르고스 / 지옥 / 야생 사냥", "cat": "샷건", "role": "다탄환 산탄총 · 포자 빌드 보조 무기 0티어, 근접 폭딜", "pair": "연사 무기 (포자 쌍자)" },
-    { "nameKr": "데몬 로어 / 불꽃 비늘", "cat": "SMG/소총", "role": "스택형 화염 폭딜 · 보스전 단일 화력 최상위", "pair": "탄창 공유 + 고급 탄약고" },
-    { "nameKr": "플로잉 라이트 / 무너지는 신선", "cat": "근접", "role": "기본 속성 확률 50% · 속성 공유 보조 셔틀 및 근접 극딜", "pair": "건틀릿/연사 무기 (속성 공유)" },
-    { "nameKr": "스트라이크 윙 / 번개 찰나 / 레드 프라임", "cat": "저격총", "role": "초고배율 치명타(4.5x~5x) · 저격 원샷 및 치명타 공유 보조", "pair": "연사 무기 (치명타 배율 공유)" },
-    { "nameKr": "파이어플라이 / 멜트페인트 / 울프브러시", "cat": "DLC 무기", "role": "차지 레이저·폭발 탄창·소환수 버프 등 최신 기믹 무기군", "pair": "무기 스킬 자원 공유 / 캐릭터 전용 빌드" }
-  ],
-  "stages": [
-    { "act": "1막 · 용릉 무덤", "goal": "초반 빌드 방향 확정 & 생존 확보", "tip": "황금 성배에서 핵심 1티어 각성 1~2개 잡기. 방패병/장갑 엘리트 대비 부식·폭발 수단 확보." },
-    { "act": "2막 · 안서 사막", "goal": "+5 강화 및 쌍자 각인 세팅 시작", "tip": "무기 +5부터 쌍자 각인 등장(장인 각인/리롤). 공중 보스(비룡/풍신)는 바닥 장판이 안 닿아 사격 수단 필수." },
-    { "act": "3막 · 정주 해안", "goal": "쌍자 각인 완성 & 영계 연결 시너지 완성", "tip": "물가·지붕 지형 주의(연막탄 지붕 판정 누락 주의). 규룡(해상 보스)은 딜타임이 짧아 순간 화력 필요." },
-    { "act": "4막 · 종남 설산", "goal": "극고점 딜 체크 & 한 방 패턴 생존", "tip": "공중 UFO 및 설산 몹 화력이 매우 높음. 설산의 군주(보스) 전까지 실드/피감/이속 스크롤 필수 점검." },
-    { "act": "5막 · 신규 스테이지 (Act V)", "goal": "최신 시즌/확장 구간 대응", "tip": "고난도 패턴 밀도가 높아 이동기 쿨감·광역 제압 수단과 완성된 쌍자·축복 시너지가 핵심." }
-  ],
-  "modes": [
-    {
-      "name": "일반 → 정예 → 악몽",
-      "tag": "입문·해금",
-      "desc": "재능 레벨업과 무기·스크롤 해금 구간. 악몽 클리어 시 핵심 엔드게임인 '윤회' 해금."
-    },
-    {
-      "name": "윤회 (Reincarnation 1~9)",
-      "tag": "메인 엔드게임",
-      "desc": "영혼의 축복(고유/공용), 강화 무기·스크롤, 영계의 꿈 옵션을 조합해 빌드를 완성하는 핵심 모드."
-    },
-    {
-      "name": "영계의 꿈: 영계 연결 (Spiritual Link)",
-      "tag": "필수 추천 ON",
-      "desc": "특정 스크롤·각성·무기를 모으면 강력한 세트 시너지 발동. 빌드 재미와 파워가 압도적으로 상승."
-    },
-    {
-      "name": "영계의 꿈: 고독한 늑대 (Lone Wolf)",
-      "tag": "솔플 고점 ON",
-      "desc": "솔로에서 적 난이도가 2~4인 기준으로 올라가는 대신 시작 시 영혼의 축복 1개를 무료로 추가 선택."
-    },
-    {
-      "name": "영계의 꿈: 신비한 설산 / 무궁한 꿈",
-      "tag": "고난도/무한",
-      "desc": "신비한 설산은 4막 난이도 상승 + 축복 상인 추가. 무궁한 꿈(Boundless)은 최종 보스 후 계속 무한 등반."
-    },
-    {
-      "name": "영계 폭풍 (Spiritual Assault) / 무한의 여정",
-      "tag": "특수 모드",
-      "desc": "영계 폭풍은 광활한 맵에서 30분간 웨이브·영계 비법으로 싸우는 서바이벌 모드. 무한의 여정은 윤회 9층 전용 타임어택 무한 모드."
+    body { padding-bottom: 84px; }
+    .app { max-width: 540px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    /* Header */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 8px;
     }
-  ]
-}
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .topbar .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap;
+    }
+    .pill.s1 { color: #fca5a5; border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.12); }
+    .pill.s2 { color: #fde68a; border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.12); }
+    .pill.s3 { color: #c4b5fd; border-color: rgba(167,139,250,.4); background: rgba(167,139,250,.12); }
+    .pill.s4 { color: #6ee7b7; border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.12); }
+    .pill.sV { color: #7dd3fc; border-color: rgba(56,189,248,.4); background: rgba(56,189,248,.14); }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .c-accent { color: var(--accent); }
+    .c-green { color: var(--green); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+
+    /* Buttons & Inputs */
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 10px;
+      font-weight: 700; font-size: 13px; transition: opacity .15s, transform .05s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; }
+    .btn-primary { background: var(--accent); color: #082f49; padding: 9px 14px; }
+    .btn-green { background: var(--green); color: #052e16; padding: 9px 14px; }
+    .btn-danger { background: rgba(251,113,133,.14); color: var(--rose); border: 1px solid rgba(251,113,133,.35); padding: 6px 10px; font-size: 12px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    input, select, textarea {
+      width: 100%; background: #0d1526; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; font-size: 13px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .row .shrink { flex: 0 0 auto; width: auto; }
+
+    /* Tabs */
+    .seg {
+      display: flex; background: #0d1526; border: 1px solid var(--border);
+      border-radius: 11px; padding: 3px; gap: 4px; margin-bottom: 12px;
+    }
+    .seg button {
+      flex: 1; background: transparent; color: var(--muted);
+      padding: 8px 6px; font-size: 12.5px; border-radius: 8px;
+    }
+    .seg button.active { background: var(--surface-2); color: var(--text); }
+
+    /* Progress bar */
+    .bar-wrap { width: 100%; height: 9px; background: #0d1526; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s; }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.over { background: var(--rose); }
+    .bar-fill.good { background: var(--green); }
+
+    /* Compact mobile list rows */
+    .item-list { display: flex; flex-direction: column; gap: 7px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 11px;
+    }
+    .item-row.done { opacity: 0.62; border-color: rgba(52,211,153,.35); }
+    .item-row.done .item-name { text-decoration: line-through; color: var(--muted); }
+    .item-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: #052e16;
+    }
+    .item-row.done .check-circle { background: var(--green); border-color: var(--green); }
+    .item-name { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-meta { font-size: 11.5px; color: var(--muted); }
+    .tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700;
+      background: rgba(56,189,248,.13); color: var(--accent); white-space: nowrap;
+    }
+
+    /* Accordion toggle bar for mobile workout */
+    .drawer-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 11px; font-size: 13px;
+    }
+
+    /* Calendar Grid */
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-cell {
+      background: #0e1628; border: 1px solid #1e2a45; border-radius: 10px;
+      min-height: 62px; padding: 5px 4px; display: flex; flex-direction: column;
+      justify-content: space-between; cursor: pointer; position: relative;
+    }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .cal-cell.selected { background: #1e2d4d; border-color: #fff; }
+    .cal-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; }
+    .cal-sun { color: var(--rose); }
+    .cal-sat { color: var(--accent); }
+    .shift-badge {
+      font-size: 10px; font-weight: 800; text-align: center; border-radius: 5px; padding: 1px 3px; margin-top: 2px;
+    }
+    .sb-1 { background: rgba(251,113,133,.18); color: #fda4af; }
+    .sb-2 { background: rgba(251,191,36,.18); color: #fde68a; }
+    .sb-3 { background: rgba(167,139,250,.18); color: #d8b4fe; }
+    .sb-4 { background: rgba(52,211,153,.18); color: #6ee7b7; }
+    .sb-V { background: rgba(56,189,248,.22); color: #7dd3fc; }
+    .cal-event-dot {
+      font-size: 9.5px; font-weight: 800; text-align: center; border-radius: 4px;
+      padding: 1px 2px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ev-9 { background: rgba(251,191,36,.22); color: #fcd34d; }
+    .ev-10 { background: rgba(56,189,248,.22); color: #7dd3fc; }
+    .ev-done { background: rgba(52,211,153,.24); color: #6ee7b7; }
+
+    /* Bar Chart (CSS) */
+    .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 135px; padding: 10px 4px 0; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .chart-val { font-size: 10.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; white-space: nowrap; }
+    .chart-bar { width: 100%; max-width: 48px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--accent), #2563eb); transition: height .3s; min-height: 8px; }
+    .chart-bar.final { background: linear-gradient(180deg, var(--green), #059669); }
+    .chart-lbl { font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 700; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: center;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner { width: 100%; max-width: 540px; display: flex; }
+    .nav-btn {
+      flex: 1; background: transparent; color: var(--muted);
+      padding: 10px 4px 11px; border-radius: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,.78); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 540px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px 18px 0 0;
+      padding: 16px 16px 24px; max-height: 88vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; border: 1px solid var(--accent);
+      padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      z-index: 200; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1 id="appTitle">마스터 플래너 OS</h1>
+        <div class="sub" id="todayLabel"></div>
+      </div>
+      <div id="todayShiftPill" class="pill"></div>
+    </div>
+
+    <!-- TAB 1: 오늘 -->
+    <section id="tab-today">
+      <div id="todayAlertCard"></div>
+
+      <!-- 이번 달 생활비 요약 미니 카드 -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">💳 이번 달 생활비 현황</h2>
+          <button class="btn btn-primary btn-sm" onclick="openExpenseModal()">+ 지출 기록</button>
+        </div>
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="kpi-label">이번 달 지출 / 예산</div>
+            <div class="kpi-val" id="todaySpentText">0만 원</div>
+            <div class="kpi-sub" id="todayBudgetSub">예산 127만 원</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">남은 돈 (9일 CMA 이체)</div>
+            <div class="kpi-val c-green" id="todayRemainText">0만 원</div>
+            <div class="kpi-sub" id="todayCmaSub">CMA 현재 300만 원</div>
+          </div>
+        </div>
+        <div class="bar-wrap"><div id="todayBudgetBar" class="bar-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- 운동 루틴 (모바일 접이식 최적화) -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🏋️ 운동 루틴</h2>
+          <span class="pill" id="workoutDdayPill">D-13</span>
+        </div>
+        <div class="seg" style="margin-bottom:8px;">
+          <button id="wkTab1" onclick="selectWorkoutTab('day1')">1일차 헬스장</button>
+          <button id="wkTab4" onclick="selectWorkoutTab('day4')">4일차 집 맨몸</button>
+        </div>
+        <button class="drawer-btn" onclick="toggleWorkoutDrawer()">
+          <span id="workoutSummaryText">운동 리스트 보기</span>
+          <span id="workoutChevron">펼치기 ▾</span>
+        </button>
+        <div id="workoutDrawer" class="hidden" style="margin-top:9px;">
+          <div class="muted" id="workoutDesc" style="margin-bottom:8px;"></div>
+          <div id="workoutList" class="item-list"></div>
+        </div>
+      </div>
+
+      <!-- 재정 요약 스냅샷 -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">📈 내 자산 스냅샷</h2>
+          <button class="btn btn-sm" onclick="switchTab('finance')">자세히 보기 →</button>
+        </div>
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="kpi-label">현재 쌓인 돈</div>
+            <div class="kpi-val c-accent" id="homeCurrentAsset">0만 원</div>
+            <div class="kpi-sub" id="homeMonthlySaveSub">월 선저축 202만 원</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">전역 예상 (2030.10)</div>
+            <div class="kpi-val c-green" id="homeProjectedAsset">0억 0만 원</div>
+            <div class="kpi-sub">현재 구상 + 목돈 변수 반영</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 달력 -->
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="cal-head">
+          <button class="btn btn-sm" onclick="moveCalMonth(-1)">◀</button>
+          <div style="font-weight:800;font-size:15px;" id="calMonthTitle">2026년 12월</div>
+          <div class="row shrink">
+            <button class="btn btn-sm" onclick="goTodayCal()">오늘</button>
+            <button class="btn btn-sm" onclick="moveCalMonth(1)">▶</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div class="cal-sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="cal-sat">토</div>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+
+        <div class="divider"></div>
+        <button class="drawer-btn" onclick="toggleVacRangeBox()">
+          <span>🏖️ 휴가 기간 일괄 등록 (복귀 다음 날 1일차 자동 리셋)</span>
+          <span id="vacRangeChevron">펼치기 ▾</span>
+        </button>
+        <div id="vacRangeBox" class="hidden" style="margin-top:10px;">
+          <div class="row" style="margin-bottom:8px;">
+            <div>
+              <label class="muted">휴가 시작일</label>
+              <input type="date" id="vacStartInput" />
+            </div>
+            <div>
+              <label class="muted">휴가 종료일</label>
+              <input type="date" id="vacEndInput" />
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="applyVacationRange(true)">휴가 등록</button>
+            <button class="btn btn-danger" onclick="applyVacationRange(false)">기간 휴가 해제</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 선택 날짜 상세 카드 -->
+      <div class="card" id="calDetailCard"></div>
+    </section>
+
+    <!-- TAB 3: 재정 -->
+    <section id="tab-finance" class="hidden">
+      <div class="seg">
+        <button id="finSubRoadmap" class="active" onclick="switchFinSub('roadmap')">자산·구상 시뮬</button>
+        <button id="finSubExpense" onclick="switchFinSub('expense')">월별 지출 기록지</button>
+      </div>
+
+      <!-- 재정 서브1: 자산 현황 & 구상 시뮬레이터 -->
+      <div id="fin-roadmap">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">💰 현재 자산 & 전역 예상</h2>
+            <span class="tag" id="monthsLeftTag">46개월 남음</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="kpi">
+              <div class="kpi-label">현재 쌓인 총자산</div>
+              <div class="kpi-val c-accent" id="finCurrentTotal">0만 원</div>
+              <div class="kpi-sub" id="finCmaBufferSub">CMA 버퍼 0만 원</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">2030.10 전역 예상</div>
+              <div class="kpi-val c-green" id="finProjectedTotal">0원</div>
+              <div class="kpi-sub" id="finProfitSub">원금 대비 수익</div>
+            </div>
+          </div>
+          <div id="projectionChart" class="chart-bars"></div>
+        </div>
+
+        <!-- 월급 분배 한눈에 보기 -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🧾 매월 10일 월급 분배 자동계산</h2>
+            <button class="btn btn-sm" onclick="switchTab('settings')">월급 수정</button>
+          </div>
+          <div id="salarySplitSummary"></div>
+        </div>
+
+        <!-- 현재 보유 자산 CRUD -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🏦 현재 쌓인 돈 (보유 자산)</h2>
+            <button class="btn btn-primary btn-sm" onclick="openAssetModal()">+ 자산 추가</button>
+          </div>
+          <div id="assetList" class="item-list"></div>
+        </div>
+
+        <!-- 월 저축·투자 구상 CRUD -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">📊 월 저축·투자 구상 (변경/추가/삭제)</h2>
+            <button class="btn btn-primary btn-sm" onclick="openPlanModal()">+ 구상 추가</button>
+          </div>
+          <div class="muted" style="margin-bottom:8px;">
+            ※ 군적금은 제외된 상태입니다. 나중에 청년미래적금 가입 시 ISA를 50만 원으로 수정하고 적금 50만 원을 추가하세요.
+          </div>
+          <div id="planList" class="item-list"></div>
+        </div>
+
+        <!-- 전역 목돈 변수 토글 -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">🎁 중간 수당 · 퇴직금 반영 설정</h2>
+          </div>
+          <div class="item-list" id="lumpSumControls"></div>
+        </div>
+      </div>
+
+      <!-- 재정 서브2: 월별 지출 기록지 -->
+      <div id="fin-expense" class="hidden">
+        <div class="card">
+          <div class="cal-head">
+            <button class="btn btn-sm" onclick="moveExpMonth(-1)">◀</button>
+            <div style="font-weight:800;font-size:15px;" id="expMonthTitle">2027년 1월 지출</div>
+            <button class="btn btn-sm" onclick="moveExpMonth(1)">▶</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="kpi">
+              <div class="kpi-label">이번 달 총 지출</div>
+              <div class="kpi-val" id="expTotalText">0원</div>
+              <div class="kpi-sub">
+                예산 <span id="expBudgetVal">127</span>만 원
+                <a href="javascript:void(0)" onclick="editMonthBudget()" style="color:var(--accent);margin-left:4px;">[수정]</a>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">남은 돈 (9일 CMA 행)</div>
+              <div class="kpi-val c-green" id="expRemainText">0원</div>
+              <div class="kpi-sub" id="expSettleStatus">정산 전</div>
+            </div>
+          </div>
+          <div class="bar-wrap"><div id="expProgressBar" class="bar-fill" style="width:0%"></div></div>
+
+          <div class="row" style="margin-top:10px;">
+            <button class="btn btn-primary" onclick="openExpenseModal()">+ 지출 기록 추가</button>
+            <button class="btn btn-green" id="settleMonthBtn" onclick="toggleMonthSettlement()">9일 밤 정산 → CMA 반영</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">📋 카테고리 요약 & 상세 내역</h2>
+          </div>
+          <div id="expCategorySummary" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+          <div id="expenseList" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 설정 & 1.json -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">⚙️ 기본 재정 · 근무 설정</h2></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>월급 (만 원)</label>
+            <input type="number" id="setSalary" />
+          </div>
+          <div class="field">
+            <label>아빠 용돈 (만 원)</label>
+            <input type="number" id="setFamily" />
+          </div>
+          <div class="field">
+            <label>생활비 최대 상한 (만 원)</label>
+            <input type="number" id="setLivingCap" />
+          </div>
+          <div class="field">
+            <label>CMA 비상금 마지노선 (만 원)</label>
+            <input type="number" id="setCmaFloor" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>근무 기준일</label>
+            <input type="date" id="setAnchorDate" />
+          </div>
+          <div class="field">
+            <label>기준일 근무</label>
+            <select id="setAnchorType">
+              <option value="1">1일차 출근 (08–24)</option>
+              <option value="2">2일차 주간 (08–16)</option>
+              <option value="3">3일차 퇴근 (00–08)</option>
+              <option value="4">4일차 휴식</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveSettings()">설정 저장</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">📦 1.json 동기화 · 백업</h2></div>
+        <div class="muted" style="margin-bottom:10px;">
+          GitHub Pages / Netlify 환경에서는 브라우저가 서버 파일을 직접 덮어쓸 수 없어 폰에 자동 저장됩니다. PC·폰 동기화 시 아래에서 <b>1.json 다운로드</b> 후 리포지토리에 올리거나 JSON을 복사·붙여넣기 하세요.
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn" onclick="loadFromExternalJson(true)">🔄 1.json 불러오기</button>
+          <button class="btn btn-primary" onclick="downloadJsonFile()">💾 1.json 다운로드</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn" onclick="copyJsonToClipboard()">📋 전체 JSON 복사</button>
+          <button class="btn" onclick="openJsonImportModal()">📥 JSON 붙여넣기</button>
+        </div>
+        <button class="btn btn-danger btn-block" onclick="resetAllData()">⚠️ 데이터 기본값 초기화</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-today" onclick="switchTab('today')"><span class="ico">🏠</span>오늘</button>
+      <button class="nav-btn" id="nav-calendar" onclick="switchTab('calendar')"><span class="ico">📅</span>달력</button>
+      <button class="nav-btn" id="nav-finance" onclick="switchTab('finance')"><span class="ico">💰</span>재정</button>
+      <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>설정</button>
+    </div>
+  </nav>
+
+  <!-- Generic Modal -->
+  <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'master_planner_os_v5';
+    const SHIFT_META = {
+      1: { short: '출근', label: '1일차 출근 (08:00–24:00)', desc: '16시 이후 1인 대기 · 부대 헬스장 운동 가능', cls: 's1', sb: 'sb-1' },
+      2: { short: '주간', label: '2일차 주간 (08:00–16:00)', desc: '주간 근무 후 충분한 회복', cls: 's2', sb: 'sb-2' },
+      3: { short: '퇴근', label: '3일차 퇴근 (00:00–08:00)', desc: '08시 퇴근 · 수면 및 개인 정비', cls: 's3', sb: 'sb-3' },
+      4: { short: '휴식', label: '4일차 휴식 (종일)', desc: '집 맨몸운동 + 공부 집중', cls: 's4', sb: 'sb-4' },
+      V: { short: '휴가', label: '휴가 🏖️', desc: '휴가 종료 다음 날(복귀일)이 자동으로 1일차 출근으로 리셋됩니다.', cls: 'sV', sb: 'sb-V' }
+    };
+    const EXPENSE_CATS = ['식비·카페', '고정·통신·기름·식권', '오락·게임', '병원·변수', '기타'];
+
+    const DEFAULT_DATA = {
+      version: '5.0',
+      profile: {
+        title: '마스터 플래너 OS',
+        routineStartDate: '2027-01-01',
+        serviceEndMonth: '2030-10',
+        monthlySalary: 379,
+        fixedFamilySupport: 50,
+        livingCap: 150,
+        cmaFloor: 300
+      },
+      shift: {
+        anchorDate: '2026-12-19',
+        anchorDayType: 1,
+        vacations: [],
+        customResets: {}
+      },
+      finance: {
+        assets: [
+          { id: 'a1', name: 'CMA 비상금', amount: 300, rate: 3.0, note: '300만 절대 비상금 / 초과분 자유사용' },
+          { id: 'a2', name: '군인공제회 (누적)', amount: 100, rate: 5.5, note: '12월 납입분 반영' },
+          { id: 'a3', name: '중개형 ISA', amount: 0, rate: 8.0, note: '미국 S&P500 / 나스닥100' },
+          { id: 'a4', name: '청년 주택청약', amount: 0, rate: 3.5, note: '월 2만 원 자동납입' }
+        ],
+        plans: [
+          { id: 'p1', name: '군인공제회', monthly: 100, rate: 5.5, startMonth: '2027-01', endMonth: '2030-10', active: true },
+          { id: 'p2', name: '청년 주택청약', monthly: 2, rate: 3.5, startMonth: '2027-01', endMonth: '2030-10', active: true },
+          { id: 'p3', name: '중개형 ISA (청년미래적금 전까지 100만)', monthly: 100, rate: 8.0, startMonth: '2027-01', endMonth: '2030-10', active: true }
+        ],
+        lumpSums: {
+          includeRetirement: true,
+          retirementAmount: 1220,
+          includeBonus: true,
+          bonusAnnualInvest: 380,
+          includeIncentive: false,
+          incentiveAmount: 1000
+        },
+        monthlyBudgets: {},
+        expenses: {},
+        settlements: {}
+      },
+      workouts: {
+        day1: {
+          title: '1일차 · 부대 헬스장 (16시 이후)',
+          items: [
+            { id: 'w1', name: '체스트 프레스', detail: '3세트 × 12회' },
+            { id: 'w2', name: '랫 풀다운', detail: '3세트 × 12회' },
+            { id: 'w3', name: '레그 프레스', detail: '3세트 × 12회' },
+            { id: 'w4', name: '숄더 프레스', detail: '3세트 × 12회' },
+            { id: 'w5', name: '경사 걷기 유산소', detail: '15분' }
+          ]
+        },
+        day4: {
+          title: '4일차 · 집 맨몸운동 (휴식일)',
+          items: [
+            { id: 'w6', name: '푸쉬업 (정자세)', detail: '4세트 × 12회' },
+            { id: 'w7', name: '맨몸 스쿼트', detail: '4세트 × 15회' },
+            { id: 'w8', name: '플랭크', detail: '3세트 × 45초' },
+            { id: 'w9', name: '전신 스트레칭', detail: '10분' }
+          ]
+        }
+      },
+      calendarChecks: {},
+      workoutChecks: {}
+    };
+
+    let state = null;
+    let activeTab = 'today';
+    let activeFinSub = 'roadmap';
+    let workoutTab = 'day1';
+    let workoutDrawerOpen = false;
+    let vacRangeOpen = false;
+
+    const now = new Date();
+    const TODAY_STR = fmtDate(now);
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth() + 1;
+    let selectedDateStr = TODAY_STR;
+    let expMonthKey = TODAY_STR.slice(0, 7);
+
+    // Date & Format Helpers
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function fmtDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function addDays(dateStr, days) {
+      const d = parseDate(dateStr);
+      d.setDate(d.getDate() + days);
+      return fmtDate(d);
+    }
+    function diffDays(aStr, bStr) {
+      const a = parseDate(aStr);
+      const b = parseDate(bStr);
+      return Math.round((b - a) / 86400000);
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function fmtMan(v) {
+      const n = Math.round(Number(v) || 0);
+      if (Math.abs(n) >= 10000) {
+        const uk = Math.floor(Math.abs(n) / 10000);
+        const rem = Math.abs(n) % 10000;
+        const sign = n < 0 ? '-' : '';
+        return rem > 0 ? `${sign}${uk}억 ${rem.toLocaleString()}만 원` : `${sign}${uk}억 원`;
+      }
+      return `${n.toLocaleString()}만 원`;
+    }
+    function fmtWon(won) {
+      const n = Math.round(Number(won) || 0);
+      return `${n.toLocaleString()}원`;
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2300);
+    }
+    function uid(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    // Persistence & 1.json Loader
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function mergeDefaults(raw) {
+      const base = deepClone(DEFAULT_DATA);
+      if (!raw || typeof raw !== 'object') return base;
+      const merged = Object.assign({}, base, raw);
+      merged.profile = Object.assign({}, base.profile, raw.profile || {});
+      merged.shift = Object.assign({}, base.shift, raw.shift || {});
+      merged.shift.vacations = Array.isArray(merged.shift.vacations) ? merged.shift.vacations : [];
+      merged.shift.customResets = merged.shift.customResets || {};
+      merged.finance = Object.assign({}, base.finance, raw.finance || {});
+      merged.finance.lumpSums = Object.assign({}, base.finance.lumpSums, (raw.finance && raw.finance.lumpSums) || {});
+      merged.finance.assets = Array.isArray(merged.finance.assets) ? merged.finance.assets : base.finance.assets;
+      merged.finance.plans = Array.isArray(merged.finance.plans) ? merged.finance.plans : base.finance.plans;
+      merged.finance.monthlyBudgets = merged.finance.monthlyBudgets || {};
+      merged.finance.expenses = merged.finance.expenses || {};
+      merged.finance.settlements = merged.finance.settlements || {};
+      merged.workouts = raw.workouts || base.workouts;
+      merged.calendarChecks = raw.calendarChecks || {};
+      merged.workoutChecks = raw.workoutChecks || {};
+      return merged;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function loadFromExternalJson(forceNotify = false) {
+      try {
+        const res = await fetch('./1.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        if (!text.trim()) throw new Error('1.json이 비어 있습니다.');
+        const parsed = JSON.parse(text);
+        if (forceNotify && !confirm('1.json 파일의 내용으로 현재 데이터를 덮어쓸까요?')) return;
+        state = mergeDefaults(parsed);
+        saveState();
+        renderAll();
+        if (forceNotify) showToast('1.json 데이터를 불러왔습니다!');
+      } catch (err) {
+        if (forceNotify) showToast('1.json 로드 실패: ' + err.message);
+      }
+    }
+
+    async function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = mergeDefaults(JSON.parse(saved));
+        } catch {
+          state = deepClone(DEFAULT_DATA);
+        }
+      } else {
+        state = deepClone(DEFAULT_DATA);
+        // 최초 접속 시 1.json에 데이터가 있으면 자동 반영
+        try {
+          const res = await fetch('./1.json?t=' + Date.now());
+          if (res.ok) {
+            const text = await res.text();
+            if (text.trim()) state = mergeDefaults(JSON.parse(text));
+          }
+        } catch {}
+        saveState();
+      }
+      const todayShift = getShiftForDate(TODAY_STR);
+      workoutTab = todayShift === 4 ? 'day4' : 'day1';
+      renderAll();
+    }
+
+    // Shift Calculation with Vacation Return Auto-Reset
+    function buildShiftMap(endDateStr) {
+      const anchor = state.shift.anchorDate || '2026-12-19';
+      const anchorType = Number(state.shift.anchorDayType) || 1;
+      const vacSet = new Set(state.shift.vacations || []);
+      const resets = state.shift.customResets || {};
+      const map = {};
+
+      const totalForward = Math.max(0, diffDays(anchor, endDateStr));
+      let curType = anchorType;
+      let prevWasVac = false;
+
+      for (let i = 0; i <= totalForward; i++) {
+        const key = addDays(anchor, i);
+        if (vacSet.has(key)) {
+          map[key] = 'V';
+          prevWasVac = true;
+        } else {
+          if (resets[key]) {
+            curType = Number(resets[key]);
+            prevWasVac = false;
+          } else if (prevWasVac) {
+            // 핵심 규칙: 휴가 복귀일 = 무조건 1일차(출근) 리셋
+            curType = 1;
+            prevWasVac = false;
+          } else if (i > 0) {
+            curType = (curType % 4) + 1;
+          }
+          map[key] = curType;
+        }
+      }
+      return map;
+    }
+
+    function getShiftForDate(dateStr) {
+      const anchor = state.shift.anchorDate || '2026-12-19';
+      const vacSet = new Set(state.shift.vacations || []);
+      if (vacSet.has(dateStr)) return 'V';
+      const d = diffDays(anchor, dateStr);
+      if (d >= 0) {
+        const map = buildShiftMap(dateStr);
+        return map[dateStr];
+      }
+      const anchorType = Number(state.shift.anchorDayType) || 1;
+      return (((anchorType - 1 + d) % 4) + 4) % 4 + 1;
+    }
+
+    // Finance Calculations
+    function getMonthlyPreSaveTotal() {
+      return state.finance.plans
+        .filter(p => p.active !== false)
+        .reduce((sum, p) => sum + (Number(p.monthly) || 0), 0);
+    }
+
+    function getDefaultLivingBudget() {
+      const salary = Number(state.profile.monthlySalary) || 0;
+      const family = Number(state.profile.fixedFamilySupport) || 0;
+      const preSave = getMonthlyPreSaveTotal();
+      const cap = Number(state.profile.livingCap) || 150;
+      const rawRemain = Math.max(0, salary - preSave - family);
+      return Math.min(cap, rawRemain);
+    }
+
+    function getMonthBudgetMan(monthKey) {
+      if (state.finance.monthlyBudgets && state.finance.monthlyBudgets[monthKey] !== undefined) {
+        return Number(state.finance.monthlyBudgets[monthKey]);
+      }
+      return getDefaultLivingBudget();
+    }
+
+    function getMonthExpenseTotalWon(monthKey) {
+      const list = state.finance.expenses[monthKey] || [];
+      return list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    }
+
+    function getCmaAsset() {
+      return state.finance.assets.find(a => a.name.includes('CMA')) || state.finance.assets[0];
+    }
+
+    function computeProjection() {
+      const endMonth = state.profile.serviceEndMonth || '2030-10';
+      const startMonth = '2027-01';
+      const currentTotal = state.finance.assets.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+
+      // Build list of YYYY-MM from 2027-01 to serviceEndMonth
+      const [sy, sm] = startMonth.split('-').map(Number);
+      const [ey, em] = endMonth.split('-').map(Number);
+      const months = [];
+      let y = sy, m = sm;
+      while (y < ey || (y === ey && m <= em)) {
+        months.push(`${y}-${pad2(m)}`);
+        m++;
+        if (m > 12) { m = 1; y++; }
+      }
+
+      // Initialize buckets
+      const assetBuckets = state.finance.assets.map(a => ({
+        bal: Number(a.amount) || 0,
+        r: (Number(a.rate) || 0) / 100 / 12
+      }));
+      const planBuckets = state.finance.plans.map(p => ({
+        bal: 0,
+        principal: 0,
+        monthly: p.active === false ? 0 : (Number(p.monthly) || 0),
+        r: (Number(p.rate) || 0) / 100 / 12,
+        start: p.startMonth || '2027-01',
+        end: p.endMonth || endMonth
+      }));
+
+      let bonusBal = 0;
+      let bonusPrincipal = 0;
+      let incentiveBal = 0;
+      let incentivePrincipal = 0;
+      let retirementAdded = 0;
+      const ls = state.finance.lumpSums || {};
+      const snapshots = {};
+
+      months.forEach((mk) => {
+        assetBuckets.forEach(b => { b.bal *= (1 + b.r); });
+        planBuckets.forEach(pb => {
+          pb.bal *= (1 + pb.r);
+          if (pb.monthly > 0 && mk >= pb.start && mk <= pb.end) {
+            pb.bal += pb.monthly;
+            pb.principal += pb.monthly;
+          }
+        });
+        if (ls.includeBonus) {
+          bonusBal = bonusBal * (1 + 0.08 / 12) + ((Number(ls.bonusAnnualInvest) || 0) / 12);
+          bonusPrincipal += (Number(ls.bonusAnnualInvest) || 0) / 12;
+        }
+        if (ls.includeIncentive) {
+          if (mk === '2027-03') {
+            incentiveBal += Number(ls.incentiveAmount) || 0;
+            incentivePrincipal += Number(ls.incentiveAmount) || 0;
+          } else if (mk > '2027-03') {
+            incentiveBal *= (1 + 0.08 / 12);
+          }
+        }
+        if (mk === endMonth && ls.includeRetirement) {
+          retirementAdded = Number(ls.retirementAmount) || 0;
+        }
+
+        if (mk.endsWith('-12') || mk === endMonth) {
+          const total = assetBuckets.reduce((s, b) => s + b.bal, 0)
+            + planBuckets.reduce((s, b) => s + b.bal, 0)
+            + bonusBal + incentiveBal + retirementAdded;
+          snapshots[mk] = Math.round(total);
+        }
+      });
+
+      const finalTotal = snapshots[endMonth] || Math.round(currentTotal);
+      const totalPrincipal = currentTotal
+        + planBuckets.reduce((s, b) => s + b.principal, 0)
+        + bonusPrincipal + incentivePrincipal + retirementAdded;
+      const totalProfit = Math.max(0, Math.round(finalTotal - totalPrincipal));
+
+      return {
+        monthsCount: months.length,
+        currentTotal: Math.round(currentTotal),
+        finalTotal,
+        totalPrincipal: Math.round(totalPrincipal),
+        totalProfit,
+        snapshots,
+        endMonth
+      };
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      activeTab = tab;
+      ['today', 'calendar', 'finance', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function switchFinSub(sub) {
+      activeFinSub = sub;
+      document.getElementById('fin-roadmap').classList.toggle('hidden', sub !== 'roadmap');
+      document.getElementById('fin-expense').classList.toggle('hidden', sub !== 'expense');
+      document.getElementById('finSubRoadmap').classList.toggle('active', sub === 'roadmap');
+      document.getElementById('finSubExpense').classList.toggle('active', sub === 'expense');
+      renderFinance();
+    }
+
+    // Render Everything
+    function renderAll() {
+      renderHeader();
+      if (activeTab === 'today') renderToday();
+      if (activeTab === 'calendar') renderCalendar();
+      if (activeTab === 'finance') renderFinance();
+      if (activeTab === 'settings') renderSettings();
+    }
+
+    function renderHeader() {
+      document.getElementById('appTitle').textContent = state.profile.title || '마스터 플래너 OS';
+      const dow = ['일','월','화','수','목','금','토'][now.getDay()];
+      document.getElementById('todayLabel').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${dow})`;
+      const st = getShiftForDate(TODAY_STR);
+      const meta = SHIFT_META[st];
+      const pill = document.getElementById('todayShiftPill');
+      pill.className = `pill ${meta.cls}`;
+      pill.textContent = meta.short === '휴가' ? '🏖️ 휴가' : `${st}일차 ${meta.short}`;
+    }
+
+    // TAB 1: Today
+    function renderToday() {
+      const dayNum = now.getDate();
+      const alertBox = document.getElementById('todayAlertCard');
+      if (dayNum === 9 || dayNum === 10) {
+        const done = !!state.calendarChecks[TODAY_STR];
+        alertBox.innerHTML = `
+          <div class="card" style="border-color:${dayNum===10?'var(--accent)':'var(--amber)'};background:rgba(56,189,248,.08);">
+            <div class="card-head">
+              <h2 class="card-title">${dayNum===10 ? '💰 오늘 10일 월급 분배 루틴' : '🌙 오늘 9일 밤 정산 루틴'}</h2>
+              <button class="btn btn-sm ${done?'btn-green':'btn-primary'}" onclick="toggleDateRoutineCheck('${TODAY_STR}')">${done?'완료됨 ✓':'완료 체크'}</button>
+            </div>
+            <div class="muted">${dayNum===10
+              ? `선저축 ${fmtMan(getMonthlyPreSaveTotal())} + 아빠 용돈 ${fmtMan(state.profile.fixedFamilySupport)} 선공제 → 생활비 세팅(최대 ${state.profile.livingCap}만) → 초과 수당은 CMA ${state.profile.cmaFloor}만 복구 후 ISA 직행`
+              : '생활비 통장 남은 잔돈 전액을 CMA로 이동해 0원 리셋하세요.'}</div>
+          </div>`;
+      } else {
+        alertBox.innerHTML = '';
+      }
+
+      // Monthly Living Status
+      const mk = TODAY_STR.slice(0, 7);
+      const budgetMan = getMonthBudgetMan(mk);
+      const budgetWon = budgetMan * 10000;
+      const spentWon = getMonthExpenseTotalWon(mk);
+      const remainWon = budgetWon - spentWon;
+      const pct = budgetWon > 0 ? Math.min(100, Math.round((spentWon / budgetWon) * 100)) : 0;
+
+      document.getElementById('todaySpentText').textContent = fmtWon(spentWon);
+      document.getElementById('todayBudgetSub').textContent = `예산 ${budgetMan.toLocaleString()}만 원 (${pct}%)`;
+      const remEl = document.getElementById('todayRemainText');
+      remEl.textContent = fmtWon(remainWon);
+      remEl.className = 'kpi-val ' + (remainWon < 0 ? 'c-rose' : 'c-green');
+
+      const cma = getCmaAsset();
+      const cmaAmt = cma ? Number(cma.amount) : 0;
+      const cmaExtra = Math.max(0, cmaAmt - (Number(state.profile.cmaFloor) || 300));
+      document.getElementById('todayCmaSub').textContent = `CMA ${cmaAmt.toLocaleString()}만 (자유버퍼 ${cmaExtra.toLocaleString()}만)`;
+
+      const bar = document.getElementById('todayBudgetBar');
+      bar.style.width = `${pct}%`;
+      bar.className = 'bar-fill ' + (pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'good');
+
+      // Workout D-day & compact mobile drawer
+      const dLeft = diffDays(TODAY_STR, state.profile.routineStartDate || '2027-01-01');
+      const dPill = document.getElementById('workoutDdayPill');
+      dPill.textContent = dLeft > 0 ? `1/1 개시 D-${dLeft}` : (dLeft === 0 ? '오늘 개시!' : `실행 ${Math.abs(dLeft) + 1}일차`);
+      dPill.className = 'pill ' + (dLeft > 0 ? 's2' : 's4');
+
+      document.getElementById('wkTab1').classList.toggle('active', workoutTab === 'day1');
+      document.getElementById('wkTab4').classList.toggle('active', workoutTab === 'day4');
+
+      const wkGroup = state.workouts[workoutTab] || { title: '', items: [] };
+      const checkedMap = state.workoutChecks[TODAY_STR] || {};
+      const doneCnt = wkGroup.items.filter(i => checkedMap[i.id]).length;
+      document.getElementById('workoutSummaryText').textContent = `${wkGroup.items[0]?.name || '운동'} 외 ${Math.max(0, wkGroup.items.length - 1)}개 · ${doneCnt}/${wkGroup.items.length} 완료`;
+      document.getElementById('workoutChevron').textContent = workoutDrawerOpen ? '접기 ▴' : '펼치기 ▾';
+      document.getElementById('workoutDrawer').classList.toggle('hidden', !workoutDrawerOpen);
+      document.getElementById('workoutDesc').textContent = wkGroup.title;
+
+      document.getElementById('workoutList').innerHTML = wkGroup.items.map(it => {
+        const isDone = !!checkedMap[it.id];
+        return `
+          <div class="item-row ${isDone ? 'done' : ''}" onclick="toggleWorkoutItem('${it.id}')">
+            <div class="item-left">
+              <div class="check-circle">${isDone ? '✓' : ''}</div>
+              <div class="item-name">${esc(it.name)}</div>
+            </div>
+            <span class="tag">${esc(it.detail)}</span>
+          </div>`;
+      }).join('');
+
+      // Asset Snapshot
+      const proj = computeProjection();
+      document.getElementById('homeCurrentAsset').textContent = fmtMan(proj.currentTotal);
+      document.getElementById('homeMonthlySaveSub').textContent = `월 선저축 ${getMonthlyPreSaveTotal().toLocaleString()}만 원`;
+      document.getElementById('homeProjectedAsset').textContent = fmtMan(proj.finalTotal);
+    }
+
+    function selectWorkoutTab(tab) {
+      workoutTab = tab;
+      renderToday();
+    }
+    function toggleWorkoutDrawer() {
+      workoutDrawerOpen = !workoutDrawerOpen;
+      renderToday();
+    }
+    function toggleWorkoutItem(id) {
+      if (!state.workoutChecks[TODAY_STR]) state.workoutChecks[TODAY_STR] = {};
+      state.workoutChecks[TODAY_STR][id] = !state.workoutChecks[TODAY_STR][id];
+      saveState();
+      renderToday();
+    }
+
+    // TAB 2: Calendar
+    function moveCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear--; }
+      if (calMonth > 12) { calMonth = 1; calYear++; }
+      renderCalendar();
+    }
+    function goTodayCal() {
+      calYear = now.getFullYear();
+      calMonth = now.getMonth() + 1;
+      selectedDateStr = TODAY_STR;
+      renderCalendar();
+    }
+    function toggleVacRangeBox() {
+      vacRangeOpen = !vacRangeOpen;
+      document.getElementById('vacRangeBox').classList.toggle('hidden', !vacRangeOpen);
+      document.getElementById('vacRangeChevron').textContent = vacRangeOpen ? '접기 ▴' : '펼치기 ▾';
+    }
+
+    function applyVacationRange(add) {
+      const s = document.getElementById('vacStartInput').value;
+      const e = document.getElementById('vacEndInput').value;
+      if (!s || !e || s > e) { showToast('시작일과 종료일을 정확히 선택하세요.'); return; }
+      const set = new Set(state.shift.vacations || []);
+      const days = diffDays(s, e);
+      if (days > 60) { showToast('한 번에 최대 60일까지 등록 가능합니다.'); return; }
+      for (let i = 0; i <= days; i++) {
+        const d = addDays(s, i);
+        if (add) set.add(d); else set.delete(d);
+      }
+      state.shift.vacations = Array.from(set).sort();
+      saveState();
+      renderAll();
+      showToast(add ? `휴가 ${days + 1}일 등록 완료 (복귀일 자동 출근 리셋)` : '해당 기간 휴가를 해제했습니다.');
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${calYear}년 ${calMonth}월`;
+      const firstDay = new Date(calYear, calMonth - 1, 1);
+      const lastDate = new Date(calYear, calMonth, 0).getDate();
+      const startDow = firstDay.getDay();
+      const monthEndStr = `${calYear}-${pad2(calMonth)}-${pad2(lastDate)}`;
+      const shiftMap = buildShiftMap(monthEndStr);
+
+      let html = '';
+      for (let i = 0; i < startDow; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = `${calYear}-${pad2(calMonth)}-${pad2(day)}`;
+        const dow = (startDow + day - 1) % 7;
+        const st = shiftMap[dateStr] !== undefined ? shiftMap[dateStr] : getShiftForDate(dateStr);
+        const meta = SHIFT_META[st];
+        const isToday = dateStr === TODAY_STR;
+        const isSel = dateStr === selectedDateStr;
+        const isDone = !!state.calendarChecks[dateStr];
+
+        let eventHtml = '';
+        if (day === 9) {
+          eventHtml = `<div class="cal-event-dot ${isDone ? 'ev-done' : 'ev-9'}">${isDone ? '✓정산' : '9일정산'}</div>`;
+        } else if (day === 10) {
+          eventHtml = `<div class="cal-event-dot ${isDone ? 'ev-done' : 'ev-10'}">${isDone ? '✓월급' : '10일월급'}</div>`;
+        }
+
+        html += `
+          <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" onclick="selectCalDate('${dateStr}')">
+            <div class="cal-top">
+              <span class="${dow===0?'cal-sun':dow===6?'cal-sat':''}">${day}</span>
+            </div>
+            <div>
+              <div class="shift-badge ${meta.sb}">${meta.short}</div>
+              ${eventHtml}
+            </div>
+          </div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+      renderCalDetail();
+    }
+
+    function selectCalDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderCalendar();
+    }
+
+    function renderCalDetail() {
+      const st = getShiftForDate(selectedDateStr);
+      const meta = SHIFT_META[st];
+      const dayNum = Number(selectedDateStr.slice(8, 10));
+      const isVac = (state.shift.vacations || []).includes(selectedDateStr);
+      const isDone = !!state.calendarChecks[selectedDateStr];
+      const preSave = getMonthlyPreSaveTotal();
+      const family = Number(state.profile.fixedFamilySupport) || 0;
+      const cap = Number(state.profile.livingCap) || 150;
+      const cmaFloor = Number(state.profile.cmaFloor) || 300;
+      const planSummary = state.finance.plans.filter(p => p.active !== false).map(p => `${p.name} ${p.monthly}만`).join(' · ');
+
+      let routineHtml = '';
+      if (dayNum === 9) {
+        routineHtml = `
+          <div class="divider"></div>
+          <div class="card-head" style="margin-bottom:6px;">
+            <div class="card-title">🌙 매월 9일 밤 생활비 정산</div>
+            <button class="btn btn-sm ${isDone?'btn-green':'btn-primary'}" onclick="toggleDateRoutineCheck('${selectedDateStr}')">${isDone?'완료됨 ✓':'완료 체크'}</button>
+          </div>
+          <div class="muted">
+            1) 통합 생활비 남은 잔돈 확인 → <b>CMA 전액 이체 (생활비 0원 리셋)</b><br/>
+            2) CMA ${cmaFloor}만 원은 비상금 유지 · 초과분은 여행·컴퓨터·부족분 자유사용
+          </div>`;
+      } else if (dayNum === 10) {
+        routineHtml = `
+          <div class="divider"></div>
+          <div class="card-head" style="margin-bottom:6px;">
+            <div class="card-title">💰 매월 10일 월급 분배 일괄처리</div>
+            <button class="btn btn-sm ${isDone?'btn-green':'btn-primary'}" onclick="toggleDateRoutineCheck('${selectedDateStr}')">${isDone?'완료됨 ✓':'완료 체크'}</button>
+          </div>
+          <div class="muted">
+            1) <b>선저축 ${preSave}만 원</b> 이체 (${esc(planSummary)})<br/>
+            2) <b>아빠 용돈 ${family}만 원</b> 이체<br/>
+            3) 남는 돈 → <b>통합 생활비 세팅 (최대 ${cap}만 원 상한)</b><br/>
+            4) <b>${preSave + family + cap}만 원 초과 수당·보너스</b> → CMA ${cmaFloor}만 복구 후 <b>ISA 직행</b>
+          </div>`;
+      }
+
+      document.getElementById('calDetailCard').innerHTML = `
+        <div class="card-head">
+          <h3 class="card-title">${selectedDateStr} 상세</h3>
+          <span class="pill ${meta.cls}">${meta.label}</span>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">${meta.desc}</div>
+        <div class="row">
+          <button class="btn ${isVac ? 'btn-danger' : ''}" onclick="toggleSingleVacation('${selectedDateStr}')">
+            ${isVac ? '🏖️ 휴가 해제' : '🏖️ 이 날 휴가 지정'}
+          </button>
+          <button class="btn" onclick="setManualResetDay1('${selectedDateStr}')">🔄 이 날을 1일차(출근)로</button>
+        </div>
+        ${routineHtml}
+      `;
+    }
+
+    function toggleSingleVacation(dateStr) {
+      const set = new Set(state.shift.vacations || []);
+      if (set.has(dateStr)) set.delete(dateStr);
+      else set.add(dateStr);
+      state.shift.vacations = Array.from(set).sort();
+      saveState();
+      renderAll();
+      showToast(set.has(dateStr) ? '휴가 지정 완료 (다음 날 자동 1일차 출근)' : '휴가를 해제했습니다.');
+    }
+
+    function setManualResetDay1(dateStr) {
+      if ((state.shift.vacations || []).includes(dateStr)) {
+        showToast('휴가 날짜는 먼저 휴가를 해제해 주세요.');
+        return;
+      }
+      state.shift.customResets[dateStr] = 1;
+      saveState();
+      renderAll();
+      showToast(`${dateStr}을 1일차(출근) 기준으로 리셋했습니다.`);
+    }
+
+    function toggleDateRoutineCheck(dateStr) {
+      state.calendarChecks[dateStr] = !state.calendarChecks[dateStr];
+      saveState();
+      renderAll();
+      showToast(state.calendarChecks[dateStr] ? '루틴 완료로 달력에 기록했습니다!' : '완료를 취소했습니다.');
+    }
+
+    // TAB 3: Finance
+    function renderFinance() {
+      if (activeFinSub === 'roadmap') renderFinanceRoadmap();
+      else renderFinanceExpense();
+    }
+
+    function renderFinanceRoadmap() {
+      const proj = computeProjection();
+      document.getElementById('monthsLeftTag').textContent = `2027.01–${proj.endMonth} (${proj.monthsCount}개월)`;
+      document.getElementById('finCurrentTotal').textContent = fmtMan(proj.currentTotal);
+      document.getElementById('finProjectedTotal').textContent = fmtMan(proj.finalTotal);
+      document.getElementById('finProfitSub').textContent = `원금 ${fmtMan(proj.totalPrincipal)} + 복리 ${fmtMan(proj.totalProfit)}`;
+
+      const cma = getCmaAsset();
+      const cmaExtra = Math.max(0, (cma ? Number(cma.amount) : 0) - (Number(state.profile.cmaFloor) || 300));
+      document.getElementById('finCmaBufferSub').textContent = `CMA 자유버퍼 ${cmaExtra.toLocaleString()}만 원`;
+
+      // CSS Bar Chart
+      const keys = Object.keys(proj.snapshots).sort();
+      const maxVal = Math.max(1, ...keys.map(k => proj.snapshots[k]));
+      document.getElementById('projectionChart').innerHTML = keys.map((k, idx) => {
+        const val = proj.snapshots[k];
+        const h = Math.max(12, Math.round((val / maxVal) * 95));
+        const isFinal = idx === keys.length - 1;
+        const lbl = k === proj.endMonth ? '전역(30.10)' : k.slice(2, 4) + '년말';
+        return `
+          <div class="chart-col">
+            <div class="chart-val">${fmtMan(val).replace(' 원','').replace('만','만')}</div>
+            <div class="chart-bar ${isFinal ? 'final' : ''}" style="height:${h}px;"></div>
+            <div class="chart-lbl">${lbl}</div>
+          </div>`;
+      }).join('');
+
+      // Salary Split Summary
+      const salary = Number(state.profile.monthlySalary) || 0;
+      const preSave = getMonthlyPreSaveTotal();
+      const family = Number(state.profile.fixedFamilySupport) || 0;
+      const cap = Number(state.profile.livingCap) || 150;
+      const rawRemain = Math.max(0, salary - preSave - family);
+      const living = Math.min(cap, rawRemain);
+      const overflowIsa = Math.max(0, rawRemain - cap);
+
+      document.getElementById('salarySplitSummary').innerHTML = `
+        <div class="item-list">
+          <div class="item-row"><div><div class="item-name">1. 선저축·선투자 합계</div><div class="item-meta">아래 구상 합계 자동 반영</div></div><span class="tag c-accent">${preSave}만 원</span></div>
+          <div class="item-row"><div><div class="item-name">2. 아빠 용돈</div><div class="item-meta">고정 가족 지출</div></div><span class="tag">${family}만 원</span></div>
+          <div class="item-row"><div><div class="item-name">3. 통합 생활비 (상한 ${cap}만)</div><div class="item-meta">월급 ${salary}만 기준 실배정 · 9일 밤 잔돈 CMA</div></div><span class="tag c-green">${living}만 원</span></div>
+          ${overflowIsa > 0 ? `<div class="item-row"><div><div class="item-name">4. 상한 초과분 → ISA 추가 직행</div><div class="item-meta">CMA ${state.profile.cmaFloor}만 복구 후 투자</div></div><span class="tag c-amber">+${overflowIsa}만 원</span></div>` : ''}
+        </div>`;
+
+      // Assets List
+      document.getElementById('assetList').innerHTML = state.finance.assets.length
+        ? state.finance.assets.map(a => `
+          <div class="item-row">
+            <div style="min-width:0;flex:1;">
+              <div class="item-name">${esc(a.name)}</div>
+              <div class="item-meta">연 ${a.rate}% · ${esc(a.note || '현재 보유')}</div>
+            </div>
+            <div class="row shrink">
+              <strong style="margin-right:4px;">${fmtMan(a.amount)}</strong>
+              <button class="btn btn-sm" onclick="openAssetModal('${a.id}')">수정</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteAsset('${a.id}')">삭제</button>
+            </div>
+          </div>`).join('')
+        : '<div class="muted">등록된 자산이 없습니다.</div>';
+
+      // Plans List
+      document.getElementById('planList').innerHTML = state.finance.plans.length
+        ? state.finance.plans.map(p => `
+          <div class="item-row ${p.active === false ? 'done' : ''}">
+            <div style="min-width:0;flex:1;" onclick="togglePlanActive('${p.id}')">
+              <div class="item-name">${p.active === false ? '[중단] ' : ''}${esc(p.name)}</div>
+              <div class="item-meta">월 ${p.monthly}만 · 연 ${p.rate}% · ${p.startMonth}–${p.endMonth}</div>
+            </div>
+            <div class="row shrink">
+              <button class="btn btn-sm" onclick="openPlanModal('${p.id}')">수정</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePlan('${p.id}')">삭제</button>
+            </div>
+          </div>`).join('')
+        : '<div class="muted">등록된 저축·투자 구상이 없습니다.</div>';
+
+      // Lump Sums Controls
+      const ls = state.finance.lumpSums;
+      document.getElementById('lumpSumControls').innerHTML = `
+        <div class="item-row">
+          <div class="item-left" onclick="toggleLump('includeRetirement')">
+            <div class="check-circle" style="${ls.includeRetirement?'background:var(--green);border-color:var(--green);':''}">${ls.includeRetirement?'✓':''}</div>
+            <div><div class="item-name">퇴직일시금 + 퇴직수당</div><div class="item-meta">전역 시점 일괄 합산</div></div>
+          </div>
+          <div class="row shrink">
+            <input type="number" style="width:74px;padding:5px 7px;" value="${ls.retirementAmount}" onchange="updateLumpVal('retirementAmount', this.value)" />
+            <span class="muted">만</span>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-left" onclick="toggleLump('includeBonus')">
+            <div class="check-circle" style="${ls.includeBonus?'background:var(--green);border-color:var(--green);':''}">${ls.includeBonus?'✓':''}</div>
+            <div><div class="item-name">연간 수당·보너스 ISA 투입</div><div class="item-meta">명절비·정근·성과급 연 합계 (연 8%)</div></div>
+          </div>
+          <div class="row shrink">
+            <input type="number" style="width:74px;padding:5px 7px;" value="${ls.bonusAnnualInvest}" onchange="updateLumpVal('bonusAnnualInvest', this.value)" />
+            <span class="muted">만/년</span>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-left" onclick="toggleLump('includeIncentive')">
+            <div class="check-circle" style="${ls.includeIncentive?'background:var(--green);border-color:var(--green);':''}">${ls.includeIncentive?'✓':''}</div>
+            <div><div class="item-name">단기복무장려금 (해당 시 체크)</div><div class="item-meta">4년 확정 수령 시 ISA 복리 반영</div></div>
+          </div>
+          <div class="row shrink">
+            <input type="number" style="width:74px;padding:5px 7px;" value="${ls.incentiveAmount}" onchange="updateLumpVal('incentiveAmount', this.value)" />
+            <span class="muted">만</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleLump(key) {
+      state.finance.lumpSums[key] = !state.finance.lumpSums[key];
+      saveState();
+      renderFinanceRoadmap();
+    }
+    function updateLumpVal(key, val) {
+      state.finance.lumpSums[key] = Math.max(0, Number(val) || 0);
+      saveState();
+      renderFinanceRoadmap();
+    }
+
+    // Asset CRUD
+    function openAssetModal(id = null) {
+      const a = id ? state.finance.assets.find(x => x.id === id) : { name: '', amount: 0, rate: 3.0, note: '' };
+      openModal(`
+        <h3 style="margin:0 0 12px;">${id ? '보유 자산 수정' : '보유 자산 추가'}</h3>
+        <div class="field"><label>자산명</label><input id="mAssetName" value="${esc(a.name)}" placeholder="예: CMA 비상금, 중개형 ISA" /></div>
+        <div class="grid-2">
+          <div class="field"><label>현재 금액 (만 원)</label><input type="number" step="0.1" id="mAssetAmt" value="${a.amount}" /></div>
+          <div class="field"><label>예상 연수익률 (%)</label><input type="number" step="0.1" id="mAssetRate" value="${a.rate}" /></div>
+        </div>
+        <div class="field"><label>메모</label><input id="mAssetNote" value="${esc(a.note || '')}" placeholder="예: 300만 절대 비상금" /></div>
+        <div class="row">
+          <button class="btn" onclick="closeModal()">취소</button>
+          <button class="btn btn-primary" onclick="saveAsset('${id || ''}')">저장</button>
+        </div>
+      `);
+    }
+    function saveAsset(id) {
+      const name = document.getElementById('mAssetName').value.trim();
+      const amount = Number(document.getElementById('mAssetAmt').value) || 0;
+      const rate = Number(document.getElementById('mAssetRate').value) || 0;
+      const note = document.getElementById('mAssetNote').value.trim();
+      if (!name) { showToast('자산명을 입력하세요.'); return; }
+      if (id) {
+        const idx = state.finance.assets.findIndex(x => x.id === id);
+        if (idx >= 0) state.finance.assets[idx] = { id, name, amount, rate, note };
+      } else {
+        state.finance.assets.push({ id: uid('a'), name, amount, rate, note });
+      }
+      saveState(); closeModal(); renderAll(); showToast('자산이 저장되었습니다.');
+    }
+    function deleteAsset(id) {
+      if (!confirm('이 자산을 삭제할까요?')) return;
+      state.finance.assets = state.finance.assets.filter(x => x.id !== id);
+      saveState(); renderAll(); showToast('삭제되었습니다.');
+    }
+
+    // Plan CRUD
+    function openPlanModal(id = null) {
+      const p = id ? state.finance.plans.find(x => x.id === id) : { name: '', monthly: 50, rate: 5.0, startMonth: '2027-01', endMonth: state.profile.serviceEndMonth || '2030-10', active: true };
+      openModal(`
+        <h3 style="margin:0 0 12px;">${id ? '월 구상 수정' : '월 저축·투자 구상 추가'}</h3>
+        <div class="field"><label>항목명</label><input id="mPlanName" value="${esc(p.name)}" placeholder="예: 청년미래적금, 중개형 ISA" /></div>
+        <div class="grid-2">
+          <div class="field"><label>월 납입액 (만 원)</label><input type="number" step="0.1" id="mPlanMonthly" value="${p.monthly}" /></div>
+          <div class="field"><label>예상 연수익률 (%)</label><input type="number" step="0.1" id="mPlanRate" value="${p.rate}" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>시작월 (YYYY-MM)</label><input type="month" id="mPlanStart" value="${p.startMonth}" /></div>
+          <div class="field"><label>종료월 (YYYY-MM)</label><input type="month" id="mPlanEnd" value="${p.endMonth}" /></div>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="closeModal()">취소</button>
+          <button class="btn btn-primary" onclick="savePlan('${id || ''}')">저장</button>
+        </div>
+      `);
+    }
+    function savePlan(id) {
+      const name = document.getElementById('mPlanName').value.trim();
+      const monthly = Number(document.getElementById('mPlanMonthly').value) || 0;
+      const rate = Number(document.getElementById('mPlanRate').value) || 0;
+      const startMonth = document.getElementById('mPlanStart').value || '2027-01';
+      const endMonth = document.getElementById('mPlanEnd').value || '2030-10';
+      if (!name) { showToast('항목명을 입력하세요.'); return; }
+      if (id) {
+        const idx = state.finance.plans.findIndex(x => x.id === id);
+        if (idx >= 0) state.finance.plans[idx] = { ...state.finance.plans[idx], name, monthly, rate, startMonth, endMonth };
+      } else {
+        state.finance.plans.push({ id: uid('p'), name, monthly, rate, startMonth, endMonth, active: true });
+      }
+      saveState(); closeModal(); renderAll(); showToast('월 구상이 반영되었습니다.');
+    }
+    function togglePlanActive(id) {
+      const p = state.finance.plans.find(x => x.id === id);
+      if (!p) return;
+      p.active = p.active === false ? true : false;
+      saveState(); renderAll();
+    }
+    function deletePlan(id) {
+      if (!confirm('이 구상을 삭제할까요?')) return;
+      state.finance.plans = state.finance.plans.filter(x => x.id !== id);
+      saveState(); renderAll(); showToast('구상이 삭제되었습니다.');
+    }
+
+    // Expense Log
+    function moveExpMonth(delta) {
+      let [y, m] = expMonthKey.split('-').map(Number);
+      m += delta;
+      if (m < 1) { m = 12; y--; }
+      if (m > 12) { m = 1; y++; }
+      expMonthKey = `${y}-${pad2(m)}`;
+      renderFinanceExpense();
+    }
+
+    function renderFinanceExpense() {
+      const [y, m] = expMonthKey.split('-').map(Number);
+      document.getElementById('expMonthTitle').textContent = `${y}년 ${m}월 지출 기록지`;
+
+      const budgetMan = getMonthBudgetMan(expMonthKey);
+      const budgetWon = budgetMan * 10000;
+      const list = (state.finance.expenses[expMonthKey] || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const totalWon = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const remainWon = budgetWon - totalWon;
+      const pct = budgetWon > 0 ? Math.min(100, Math.round((totalWon / budgetWon) * 100)) : 0;
+
+      document.getElementById('expTotalText').textContent = fmtWon(totalWon);
+      document.getElementById('expBudgetVal').textContent = budgetMan.toLocaleString();
+      const remEl = document.getElementById('expRemainText');
+      remEl.textContent = fmtWon(remainWon);
+      remEl.className = 'kpi-val ' + (remainWon < 0 ? 'c-rose' : 'c-green');
+
+      const bar = document.getElementById('expProgressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = 'bar-fill ' + (pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'good');
+
+      const settled = state.finance.settlements[expMonthKey];
+      const settleBtn = document.getElementById('settleMonthBtn');
+      const statusEl = document.getElementById('expSettleStatus');
+      if (settled && settled.done) {
+        statusEl.textContent = `정산 완료 (+${settled.transferredMan}만 CMA 반영)`;
+        settleBtn.textContent = '정산 취소(되돌리기)';
+        settleBtn.className = 'btn btn-danger';
+      } else {
+        statusEl.textContent = '9일 정산 전';
+        settleBtn.textContent = '9일 정산 → CMA 반영';
+        settleBtn.className = 'btn btn-green';
+      }
+
+      // Category summary pills
+      const catSums = {};
+      list.forEach(e => { catSums[e.cat] = (catSums[e.cat] || 0) + (Number(e.amount) || 0); });
+      document.getElementById('expCategorySummary').innerHTML = Object.keys(catSums).length
+        ? Object.entries(catSums).map(([c, v]) => `<span class="pill">${esc(c)} ${fmtWon(v)}</span>`).join('')
+        : '<span class="muted">기록된 지출이 없습니다.</span>';
+
+      document.getElementById('expenseList').innerHTML = list.map(e => `
+        <div class="item-row">
+          <div style="min-width:0;flex:1;">
+            <div class="item-name">${esc(e.title)}</div>
+            <div class="item-meta">${esc(e.date)} · ${esc(e.cat)}</div>
+          </div>
+          <div class="row shrink">
+            <strong style="margin-right:4px;">${fmtWon(e.amount)}</strong>
+            <button class="btn btn-danger btn-sm" onclick="deleteExpense('${expMonthKey}', '${e.id}')">삭제</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function openExpenseModal() {
+      const defDate = expMonthKey === TODAY_STR.slice(0, 7) ? TODAY_STR : `${expMonthKey}-01`;
+      openModal(`
+        <h3 style="margin:0 0 12px;">💳 지출 기록 추가</h3>
+        <div class="grid-2">
+          <div class="field"><label>금액 (원)</label><input type="number" id="mExpAmt" placeholder="예: 15000" autofocus /></div>
+          <div class="field"><label>날짜</label><input type="date" id="mExpDate" value="${defDate}" /></div>
+        </div>
+        <div class="field"><label>내용</label><input id="mExpTitle" placeholder="예: 점심 식사, 병원비, 기름값" /></div>
+        <div class="field">
+          <label>분류</label>
+          <select id="mExpCat">${EXPENSE_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="closeModal()">취소</button>
+          <button class="btn btn-primary" onclick="saveExpense()">기록 저장</button>
+        </div>
+      `);
+    }
+
+    function saveExpense() {
+      const amount = Number(document.getElementById('mExpAmt').value) || 0;
+      const date = document.getElementById('mExpDate').value || TODAY_STR;
+      const title = document.getElementById('mExpTitle').value.trim() || '지출';
+      const cat = document.getElementById('mExpCat').value;
+      if (amount <= 0) { showToast('금액을 입력하세요.'); return; }
+      const mk = date.slice(0, 7);
+      if (!state.finance.expenses[mk]) state.finance.expenses[mk] = [];
+      state.finance.expenses[mk].push({ id: uid('e'), date, title, cat, amount });
+      expMonthKey = mk;
+      saveState(); closeModal(); renderAll(); showToast('지출이 기록되었습니다.');
+    }
+
+    function deleteExpense(mk, id) {
+      state.finance.expenses[mk] = (state.finance.expenses[mk] || []).filter(e => e.id !== id);
+      saveState(); renderAll(); showToast('삭제되었습니다.');
+    }
+
+    function editMonthBudget() {
+      const cur = getMonthBudgetMan(expMonthKey);
+      const v = prompt(`${expMonthKey} 생활비 예산 (만 원 단위):`, cur);
+      if (v === null) return;
+      const num = Number(v);
+      if (isNaN(num) || num < 0) return;
+      state.finance.monthlyBudgets[expMonthKey] = num;
+      saveState(); renderAll(); showToast('이번 달 예산을 수정했습니다.');
+    }
+
+    function toggleMonthSettlement() {
+      const settled = state.finance.settlements[expMonthKey];
+      const cma = getCmaAsset();
+      if (!cma) { showToast('보유 자산에 CMA 항목을 먼저 추가해 주세요.'); return; }
+
+      if (settled && settled.done) {
+        if (!confirm('이 달 정산을 취소하고 CMA 반영 금액을 되돌릴까요?')) return;
+        cma.amount = Math.max(0, Number((Number(cma.amount) - settled.transferredMan).toFixed(1)));
+        delete state.finance.settlements[expMonthKey];
+        saveState(); renderAll(); showToast('정산을 되돌렸습니다.');
+        return;
+      }
+
+      const budgetWon = getMonthBudgetMan(expMonthKey) * 10000;
+      const spentWon = getMonthExpenseTotalWon(expMonthKey);
+      const remainWon = budgetWon - spentWon;
+      if (remainWon <= 0) { showToast('남은 생활비가 없어 CMA로 넘길 금액이 없습니다.'); return; }
+      const transferMan = Number((remainWon / 10000).toFixed(1));
+      if (!confirm(`${expMonthKey} 남은 생활비 ${fmtWon(remainWon)} (${transferMan}만 원)을 CMA에 합산하고 9일 정산을 완료할까요?`)) return;
+
+      cma.amount = Number((Number(cma.amount) + transferMan).toFixed(1));
+      state.finance.settlements[expMonthKey] = { done: true, transferredMan: transferMan, date: TODAY_STR };
+      // 해당 월 9일 달력 루틴도 자동 완료 처리
+      state.calendarChecks[`${expMonthKey}-09`] = true;
+      saveState(); renderAll(); showToast(`CMA에 +${transferMan}만 원 반영 & 9일 정산 완료!`);
+    }
+
+    // TAB 4: Settings & JSON Sync
+    function renderSettings() {
+      document.getElementById('setSalary').value = state.profile.monthlySalary;
+      document.getElementById('setFamily').value = state.profile.fixedFamilySupport;
+      document.getElementById('setLivingCap').value = state.profile.livingCap;
+      document.getElementById('setCmaFloor').value = state.profile.cmaFloor;
+      document.getElementById('setAnchorDate').value = state.shift.anchorDate;
+      document.getElementById('setAnchorType').value = String(state.shift.anchorDayType);
+    }
+
+    function saveSettings() {
+      state.profile.monthlySalary = Number(document.getElementById('setSalary').value) || 379;
+      state.profile.fixedFamilySupport = Number(document.getElementById('setFamily').value) || 50;
+      state.profile.livingCap = Number(document.getElementById('setLivingCap').value) || 150;
+      state.profile.cmaFloor = Number(document.getElementById('setCmaFloor').value) || 300;
+      state.shift.anchorDate = document.getElementById('setAnchorDate').value || '2026-12-19';
+      state.shift.anchorDayType = Number(document.getElementById('setAnchorType').value) || 1;
+      saveState(); renderAll(); showToast('설정이 저장되었습니다.');
+    }
+
+    function downloadJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = '1.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('1.json 파일이 다운로드되었습니다.');
+    }
+
+    function copyJsonToClipboard() {
+      const txt = JSON.stringify(state, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('JSON 복사 완료!')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('JSON 복사 완료!'); } catch { showToast('복사에 실패했습니다.'); }
+      ta.remove();
+    }
+
+    function openJsonImportModal() {
+      openModal(`
+        <h3 style="margin:0 0 10px;">📥 JSON 붙여넣기 적용</h3>
+        <div class="field">
+          <label>1.json 내용 붙여넣기</label>
+          <textarea id="mJsonPaste" rows="8" placeholder="{ ... }"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="closeModal()">취소</button>
+          <button class="btn btn-primary" onclick="applyPastedJson()">적용하기</button>
+        </div>
+      `);
+    }
+    function applyPastedJson() {
+      try {
+        const raw = JSON.parse(document.getElementById('mJsonPaste').value);
+        state = mergeDefaults(raw);
+        saveState(); closeModal(); renderAll(); showToast('JSON 데이터를 적용했습니다!');
+      } catch (e) {
+        showToast('JSON 형식이 올바르지 않습니다.');
+      }
+    }
+
+    function resetAllData() {
+      if (!confirm('모든 데이터를 초기 기본값으로 되돌릴까요?')) return;
+      state = deepClone(DEFAULT_DATA);
+      saveState(); renderAll(); showToast('초기화되었습니다.');
+    }
+
+    // Modal Helpers
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBg').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBg').classList.remove('open');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
