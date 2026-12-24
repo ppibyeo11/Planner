@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="플래너">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>MASTER PLANNER OS v8.4</title>
+  <title>MASTER PLANNER OS v8.6</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -680,7 +680,7 @@
         <!-- 1. Cleanup & Preset -->
         <div class="step-box">
           <strong style="font-size:0.9rem;">🧹 구버전 불필요 항목 정리 &amp; 루틴 정비</strong>
-          <p class="sub-txt">클라우드에 남아있는 매칭지원금·3단계 분배·실전 운용 테스트·중복 항목을 지우고, 집(3·4일차) 운동의 윗몸일으키기만 크런치로 바꿉니다. (부대 2일차 윗몸은 유지)</p>
+          <p class="sub-txt">클라우드에 남아있는 재정 테스트·한 달 100 살아보기·구버전 월급 분배 루틴·매칭지원금을 지우고, 중복된 [책 구매] 항목을 최신 3단계 단발 구매 일정으로 깔끔하게 통합합니다.</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button id="btnRunCleanup" type="button" class="btn btn-amber btn-sm">🧹 불필요·중복·윗몸 자동 정리</button>
             <button id="btnApplyCleanRoutines" type="button" class="btn btn-green btn-sm">🏋️📚 운동·공부 추천 루틴 세팅</button>
@@ -1186,19 +1186,85 @@
       // =========================================================================
       // 5. LEGACY DATA JUNK DETECTOR & CLEANER
       // =========================================================================
-      const JUNK_KEYWORDS = ['매칭지원', '3단계 분배', '3단계분배', '운용 테스트', '실전 운용', '실전운용', '초기 재정 점검', '초기재정'];
+      const JUNK_KEYWORDS = [
+        '매칭지원', '3단계 분배', '3단계분배',
+        '운용 테스트', '실전 운용', '실전운용',
+        '초기 재정 점검', '초기재정',
+        '재정 테스트', '재정테스트', '테스트 돌리기',
+        '살아보기', '100만 살아', '100 살아',
+        '월급 분배 루틴', '생활비 100만', 'CMA 500만',
+      ];
       const SITUP_REGEX = /(윗몸|싯업|시트업|sit-?up)/i;
+      const BOOK_REGEX = /(\[책\s*구매\]|\[교재\s*구매\]|교재\s*\d권|교재\s*구매)/i;
+
+      const CLEAN_BOOK_ROADMAP = [
+        {
+          id: 'rm_book_1',
+          done: false,
+          title: '📚 [교재 구매] 1단계(1–2월): 정처산기 필기 + 영단어',
+          cat: 'edu',
+          type: 'once',
+          startMonth: '2026-12',
+          endMonth: '2026-12',
+          memo: '시나공/수제비 정처산기 필기 1권 + 워드마스터 중등 기초 1권 (일본어는 기존 20일 가이드북·앱 활용)',
+        },
+        {
+          id: 'rm_book_2',
+          done: false,
+          title: '📚 [교재 구매] 2단계(3월): 정처산기 실기 + 영어 기초문법',
+          cat: 'edu',
+          type: 'once',
+          startMonth: '2027-02',
+          endMonth: '2027-02',
+          memo: '필기 합격 확인 후 구매 · 정처산기 실기 1권 + 얇은 기초 영문법 입문서 1권',
+        },
+        {
+          id: 'rm_book_3',
+          done: false,
+          title: '📚 [교재 구매] 3단계(5월~): 토익 교재 (실기 종료 후)',
+          cat: 'lang',
+          type: 'once',
+          startMonth: '2027-04',
+          endMonth: '2027-04',
+          memo: '정처산기 실기 종료 후 토익 보카·RC 구매 (일본어는 기존 가이드북 완독 후 결정)',
+        },
+      ];
+
+      function normalizeRmTitle(t) {
+        return String(t || '')
+          .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+          .replace(/\(.*?\)/g, '')
+          .replace(/\[.*?\]/g, '')
+          .replace(/구매/g, '')
+          .replace(/\s+/g, '')
+          .toLowerCase();
+      }
 
       function detectLegacyIssues() {
-        const junkRm = (state.roadmapItems || []).filter((x) => JUNK_KEYWORDS.some((kw) => (x.title || '').includes(kw) || (x.memo || '').includes(kw)));
-        // Duplicate titles (e.g., 책 구매 x2)
+        const items = state.roadmapItems || [];
+        const junkRm = items.filter((x) => JUNK_KEYWORDS.some((kw) => (x.title || '').includes(kw) || (x.memo || '').includes(kw)));
+
+        // Detect messy/duplicated/legacy book-purchase items (e.g., [책 구매] split into 2 or marked as ongoing)
+        const bookItems = items.filter((x) => BOOK_REGEX.test(x.title || ''));
+        const bookNeedsFix = bookItems.some((x) =>
+          (x.title || '').includes('[책 구매]') ||
+          x.type === 'ongoing' ||
+          (x.title || '').includes('상시') ||
+          (x.title || '').includes('즉시 구매')
+        ) || bookItems.filter((x) => (x.title || '').includes('1단계')).length > 1;
+        const bookFixCount = bookNeedsFix ? bookItems.length : 0;
+
+        // Detect general duplicate titles (ignoring emojis & parenthetical suffixes)
         const seen = new Set();
         const dupRm = [];
-        (state.roadmapItems || []).forEach((x) => {
-          const norm = (x.title || '').replace(/\s+/g, '').toLowerCase();
+        items.forEach((x) => {
+          if (bookNeedsFix && BOOK_REGEX.test(x.title || '')) return;
+          const norm = normalizeRmTitle(x.title);
+          if (!norm) return;
           if (seen.has(norm)) dupRm.push(x);
           else seen.add(norm);
         });
+
         // Sit-ups in workoutPlans — HOME days (3, 4) ONLY! (Unit gym day 2 has foot anchor)
         let situpCount = 0;
         [1, 2, 3, 4].forEach((st) => {
@@ -1210,23 +1276,49 @@
             });
           });
         });
-        return { junkRm, dupRm, situpCount, total: junkRm.length + dupRm.length + situpCount };
+
+        return {
+          junkRm,
+          dupRm,
+          bookNeedsFix,
+          bookFixCount,
+          situpCount,
+          total: junkRm.length + dupRm.length + bookFixCount + situpCount,
+        };
       }
 
       function runLegacyCleanup() {
         const issues = detectLegacyIssues();
+        const prevItems = state.roadmapItems || [];
+
+        // Preserve completion state of any previously checked book stages
+        const doneBook1 = prevItems.some((x) => BOOK_REGEX.test(x.title || '') && (x.title || '').includes('1단계') && x.done);
+        const doneBook2 = prevItems.some((x) => BOOK_REGEX.test(x.title || '') && (x.title || '').includes('2단계') && x.done);
+        const doneBook3 = prevItems.some((x) => BOOK_REGEX.test(x.title || '') && ((x.title || '').includes('3단계') || (x.title || '').includes('토익')) && x.done);
+
         // 1. Remove junk roadmap items
-        state.roadmapItems = (state.roadmapItems || []).filter((x) => !JUNK_KEYWORDS.some((kw) => (x.title || '').includes(kw) || (x.memo || '').includes(kw)));
-        // 2. Deduplicate roadmap items (keep first, prefer completed one)
+        let cleaned = prevItems.filter((x) => !JUNK_KEYWORDS.some((kw) => (x.title || '').includes(kw) || (x.memo || '').includes(kw)));
+
+        // 2. Replace fragmented/old book-purchase items with the 3 clean stage-based 'once' items
+        if (issues.bookNeedsFix) {
+          cleaned = cleaned.filter((x) => !BOOK_REGEX.test(x.title || ''));
+          const freshBooks = JSON.parse(JSON.stringify(CLEAN_BOOK_ROADMAP));
+          freshBooks[0].done = doneBook1;
+          freshBooks[1].done = doneBook2;
+          freshBooks[2].done = doneBook3;
+          cleaned = [...freshBooks, ...cleaned];
+        }
+
+        // 3. Deduplicate remaining roadmap items (prefer completed item)
         const map = new Map();
-        state.roadmapItems.forEach((x) => {
-          const norm = (x.title || '').replace(/\s+/g, '').toLowerCase();
+        cleaned.forEach((x) => {
+          const norm = normalizeRmTitle(x.title) || x.id;
           if (!map.has(norm)) map.set(norm, x);
           else if (x.done && !map.get(norm).done) map.set(norm, x);
         });
         state.roadmapItems = Array.from(map.values());
 
-        // 3. Replace sit-ups on HOME days (3, 4) ONLY with foot-anchor-free crunch
+        // 4. Replace sit-ups on HOME days (3, 4) ONLY with foot-anchor-free crunch
         [1, 2, 3, 4].forEach((st) => {
           [3, 4].forEach((d) => {
             const arr = (state.workoutPlans && state.workoutPlans[st] && state.workoutPlans[st][d]) || [];
@@ -1240,7 +1332,7 @@
           });
         });
 
-        // 4. Ensure CMA band is 150-300 if it was still untouched 300
+        // 5. Ensure CMA band is 150-300 if it was still untouched 300
         if (state.finance && Number(state.finance.cmaFloor) === 300) {
           state.finance.cmaFloor = 150;
           state.finance.cmaCap = 300;
@@ -1248,7 +1340,7 @@
 
         saveState();
         renderApp();
-        toast(`정리 완료! 불필요 ${issues.junkRm.length}건 · 중복 ${issues.dupRm.length}건 · 윗몸 교체 ${issues.situpCount}건`);
+        toast(`정리 완료! 구버전·테스트 ${issues.junkRm.length}건 삭제 · 교재 중복 통합 · 윗몸 교체 ${issues.situpCount}건`);
       }
 
       // =========================================================================
@@ -1302,7 +1394,8 @@
       let state = defaultState();
       const ui = {
         tab: 'cmd', // 'cmd' | 'cal' | 'roadmap' | 'finance' | 'exam'
-        finSub: 'overview', // 'overview' | 'settle'
+        finSub: 'assets', // 'assets' | 'settle' | 'sim'
+        finSettingsOpen: false,
         routineSub: 'study', // 'study' | 'workout' | 'exam'
         selectedDate: todayStr(),
         focusMonth: todayStr().slice(0, 7),
@@ -1752,7 +1845,7 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
               <div>
                 <div style="font-weight:800; font-size:0.94rem; color:#fda4af;">🧹 구버전 불필요·중복 항목 ${issues.total}건 발견</div>
-                <div class="sub-txt">매칭지원금·운용 테스트(${issues.junkRm.length}) · 중복 항목(${issues.dupRm.length}) · 집 윗몸일으키기(${issues.situpCount})</div>
+                <div class="sub-txt">재정테스트·살아보기·구버전(${issues.junkRm.length}) · 교재 중복·통합(${issues.bookFixCount + issues.dupRm.length}) · 집 윗몸(${issues.situpCount})</div>
               </div>
               <button type="button" id="btnHomeQuickClean" class="btn btn-amber btn-sm">한 번에 정리하기</button>
             </div>
@@ -1830,7 +1923,7 @@
               </div>
               ${(totalStudyCount === 0 || (state.dailyRoutines || []).some((r) => (r.title || '').includes('영단어·기초문법 1챕터') || (r.title || '').includes('영어 듣기(LC) 또는 단어 복습'))) ? `
                 <div style="margin-top:12px;">
-                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">📚 v8.4 최신 공부 루틴 반영하기</button>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">📚 v8.6 최신 공부 루틴 반영하기</button>
                 </div>` : ''}
             </div>`;
         } else {
@@ -2183,7 +2276,20 @@
           groups[x.startMonth].push(x);
         });
 
+        const rmIssues = detectLegacyIssues();
+        const rmCleanBanner = rmIssues.total > 0 ? `
+          <section class="card card-clean">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:800; font-size:0.94rem; color:#fda4af;">🧹 구버전 불필요·중복 계획 ${rmIssues.total}건 발견</div>
+                <div class="sub-txt">재정테스트·살아보기·구월급루틴(${rmIssues.junkRm.length}) · 분리된 교재구매 통합(${rmIssues.bookFixCount + rmIssues.dupRm.length})</div>
+              </div>
+              <button type="button" id="btnHomeQuickClean" class="btn btn-amber btn-sm">한 번에 정리하기</button>
+            </div>
+          </section>` : '';
+
         return `
+          ${rmCleanBanner}
           <section class="card">
             <div class="card-head">
               <div class="card-title">📊 연간 진행률</div>
@@ -2247,126 +2353,127 @@
           ? `⚠️ 하한 부족 (-${(bd.cmaFloor - bd.cmaAmt).toFixed(0)}만 · 보충 우선)`
           : (bd.cmaAmt > bd.cmaCap
             ? `⚡ 상한 초과 (+${(bd.cmaAmt - bd.cmaCap).toFixed(0)}만 → ISA 전환)`
-            : `✅ 안정 밴드 (${bd.cmaAmt}만 / 상한 ${bd.cmaCap}만)`);
+            : `✅ 안정 (${bd.cmaAmt}만 / ${bd.cmaCap}만)`);
         const cmaFillPct = Math.min(100, Math.round((bd.cmaAmt / Math.max(1, bd.cmaCap)) * 100));
 
-        let bodyHtml = '';
-        if (ui.finSub === 'overview') {
-          const keys = Object.keys(proj.snapshots).sort();
-          const maxVal = Math.max(1, ...keys.map((k) => proj.snapshots[k]));
-          const barsHtml = keys.map((k, idx) => {
-            const val = proj.snapshots[k];
-            const h = Math.max(14, Math.round((val / maxVal) * 100));
-            const isFinal = idx === keys.length - 1;
-            const lbl = k === proj.endMonth ? '전역' : `${k.slice(2, 4)}년`;
-            return `
-              <div class="chart-col">
-                <div class="chart-val">${fmtMan(val).replace(' 원', '')}</div>
-                <div class="chart-bar ${isFinal ? 'final' : ''}" style="height:${h}px;"></div>
-                <div class="chart-lbl">${lbl}</div>
-              </div>`;
-          }).join('');
+        // Normalize old finSub value if needed
+        const sub = (ui.finSub === 'settle' || ui.finSub === 'sim') ? ui.finSub : 'assets';
 
+        let bodyHtml = '';
+        if (sub === 'assets') {
           bodyHtml = `
             ${needsFinalSync ? `
               <section class="card card-urgent" style="padding:13px 15px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                   <div>
                     <strong style="color:var(--amber); font-size:0.9rem;">⚡ 최종 확정 재정 규칙(생활비 150 · CMA 150–300) 미반영</strong>
-                    <div class="sub-txt">클라우드 기존 기준(CMA ${f.cmaFloor}만)이 남아 있습니다. 오른쪽 버튼으로 최신 규칙을 반영하세요.</div>
+                    <div class="sub-txt">클라우드 기존 기준(CMA ${f.cmaFloor}만)이 남아 있습니다. 오른쪽 버튼으로 반영하세요.</div>
                   </div>
-                  <button type="button" id="btnApplyDecPreset" class="btn btn-amber btn-sm">최종 규칙(v8.4) 반영</button>
+                  <button type="button" data-apply-fin-preset="1" class="btn btn-amber btn-sm">최종 규칙 반영</button>
                 </div>
               </section>` : ''}
 
+            <!-- 1. 내 보유자산 (맨 위) -->
             <section class="card">
               <div class="card-head">
-                <span class="card-title">💰 자산 현황 &amp; 전역 예상 (${proj.endMonth})</span>
-                <button type="button" id="btnApplyDecPreset" class="btn btn-amber btn-sm">🔄 최종 규칙 초기화</button>
-              </div>
-              <div class="grid-3">
-                <div class="kpi">
-                  <span class="kpi-lbl">현재 쌓인 돈</span>
-                  <span class="kpi-val" style="color:var(--blue);">${fmtMan(proj.currentTotal)}</span>
-                  <span class="kpi-sub">CMA ${bd.cmaAmt}만 (밴드 ${bd.cmaFloor}–${bd.cmaCap}만)</span>
+                <div class="card-title">
+                  🏦 내 보유자산
+                  <span class="pill pill-blue" style="font-size:0.86rem; padding:4px 11px;">총 ${fmtMan(proj.currentTotal)}</span>
                 </div>
-                <div class="kpi">
-                  <span class="kpi-lbl">월 저축·투자 / 고정 생활비</span>
-                  <span class="kpi-val" style="color:var(--amber);">${preSave}만 / ${bd.living}만</span>
-                  <span class="kpi-sub">월급 ${bd.salary}만 · 부모님 ${bd.family}만 · 잔액 ISA ${bd.isaAuto}만</span>
-                </div>
-                <div class="kpi">
-                  <span class="kpi-lbl">전역 예상 총자산</span>
-                  <span class="kpi-val" style="color:var(--green);">${fmtMan(proj.finalTotal)}</span>
-                  <span class="kpi-sub">원금 ${fmtMan(proj.totalPrincipal)} + 복리 ${fmtMan(proj.totalProfit)}</span>
-                </div>
+                <button type="button" id="btnAddAsset" class="btn btn-primary btn-sm">+ 자산 추가</button>
               </div>
 
-              <!-- CMA 150-300 Band Gauge -->
-              <div class="step-box" style="margin-top:12px; gap:6px;">
+              <div class="grid-2" style="gap:10px;">
+                ${(f.assets || []).length ? f.assets.map((a) => `
+                  <div class="row-item cat-fin" style="align-items:center;">
+                    <div class="row-body">
+                      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                        <span class="row-title">${esc(a.name)}</span>
+                        <strong style="font-size:1rem; color:var(--blue);">${fmtMan(a.amount)}</strong>
+                      </div>
+                      <div class="row-meta">연 ${a.rate}% ${a.note ? '· ' + esc(a.note) : ''}</div>
+                    </div>
+                    <div class="row-acts">
+                      <button type="button" data-asset-edit="${a.id}" class="icon-btn">수정</button>
+                      <button type="button" data-asset-del="${a.id}" class="icon-btn del">삭제</button>
+                    </div>
+                  </div>`).join('') : '<div class="empty-box" style="grid-column:1/-1;">등록된 자산이 없습니다.</div>'}
+              </div>
+
+              <!-- CMA 150-300 Compact Band Bar -->
+              <div class="step-box" style="margin-top:12px; padding:11px 13px; gap:6px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem;">
-                  <strong>🏦 CMA 밴드 현황 (${bd.cmaFloor}만 하한 · ${bd.cmaCap}만 상한)</strong>
+                  <strong>CMA 밴드 (${bd.cmaFloor}만 하한 · ${bd.cmaCap}만 상한)</strong>
                   <span style="font-weight:700; color:${bd.cmaAmt < bd.cmaFloor ? 'var(--rose)' : (bd.cmaAmt > bd.cmaCap ? 'var(--amber)' : 'var(--green)')};">${cmaStatusTxt}</span>
                 </div>
                 <div class="pbar"><div class="pbar-fill ${bd.cmaAmt < bd.cmaFloor ? 'rose' : 'blue'}" style="width:${cmaFillPct}%;"></div></div>
-                <div class="sub-txt" style="font-size:0.76rem;">
-                  • 월급/수당 입금 시 CMA ${bd.cmaFloor}만 미만이면 부족분 먼저 보충 → 나머지 ISA 직행 · 9일 잔돈은 CMA 적립 후 ${bd.cmaCap}만 초과 시 ISA 자동 전환
-                </div>
               </div>
-
-              <div class="chart-bars">${barsHtml}</div>
             </section>
 
-            <section class="grid-2">
-              <div class="card">
-                <div class="card-head">
-                  <span class="card-title">🏦 현재 쌓인 돈</span>
-                  <button type="button" id="btnAddAsset" class="btn btn-primary btn-sm">+ 추가</button>
+            <!-- 2. 월 저축·투자 구상 -->
+            <section class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  📈 월 저축 · 투자
+                  <span class="pill pill-green">월 ${preSave}만</span>
+                  <span class="pill">생활비 ${bd.living}만 · 부모님 ${bd.family}만</span>
                 </div>
-                <div class="list">
-                  ${(f.assets || []).map((a) => `
-                    <div class="row-item cat-fin">
-                      <div class="row-body">
-                        <div class="row-title">${esc(a.name)} · <span style="color:var(--blue);">${fmtMan(a.amount)}</span></div>
-                        <div class="row-meta">연 ${a.rate}% ${a.note ? '· ' + esc(a.note) : ''}</div>
-                      </div>
-                      <div class="row-acts">
-                        <button type="button" data-asset-edit="${a.id}" class="icon-btn">수정</button>
-                        <button type="button" data-asset-del="${a.id}" class="icon-btn del">삭제</button>
-                      </div>
-                    </div>`).join('')}
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" id="btnSwitchYouthPlan" class="btn btn-green btn-sm">⚡ 청년적금 50 추가</button>
+                  <button type="button" id="btnAddPlan" class="btn btn-primary btn-sm">+ 추가</button>
                 </div>
               </div>
+              <div class="list">
+                ${(f.plans || []).length ? f.plans.map((p) => `
+                  <div class="row-item cat-edu" style="align-items:center;">
+                    <label class="chk-lbl">
+                      <input type="checkbox" data-plan-toggle="${p.id}" ${p.active !== false ? 'checked' : ''} />
+                      <span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
+                    </label>
+                    <div class="row-body">
+                      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                        <span class="row-title ${p.active === false ? 'done' : ''}">${esc(p.name)}</span>
+                        <strong style="color:var(--green);">월 ${p.monthly}만</strong>
+                      </div>
+                      <div class="row-meta">연 ${p.rate}% · ${p.startMonth}–${p.endMonth}</div>
+                    </div>
+                    <div class="row-acts">
+                      <button type="button" data-plan-edit="${p.id}" class="icon-btn">수정</button>
+                      <button type="button" data-plan-del="${p.id}" class="icon-btn del">삭제</button>
+                    </div>
+                  </div>`).join('') : '<div class="empty-box">등록된 구상이 없습니다.</div>'}
+              </div>
+            </section>
 
-              <div class="card">
-                <div class="card-head">
-                  <span class="card-title">📈 월 저축·투자 구상</span>
-                  <div style="display:flex; gap:5px;">
-                    <button type="button" id="btnSwitchYouthPlan" class="btn btn-green btn-sm">⚡ 청년적금 50 추가</button>
-                    <button type="button" id="btnAddPlan" class="btn btn-primary btn-sm">+ 추가</button>
+            <!-- 3. 자산 기준 설정 (열고 닫기 토글) -->
+            <section class="card" style="padding:13px 15px;">
+              <button type="button" id="btnToggleFinSettings" class="drawer-bar" style="padding:10px 12px;">
+                <div style="min-width:0;">
+                  <div style="font-size:0.92rem; font-weight:800;">⚙️ 자산 기준 설정</div>
+                  <div class="sub-txt" style="font-size:0.78rem; margin-top:2px;">
+                    월급 ${bd.salary}만 · 생활비 ${bd.living}만 · 부모님 ${bd.family}만 · CMA ${bd.cmaFloor}–${bd.cmaCap}만
                   </div>
                 </div>
-                <div class="list">
-                  ${(f.plans || []).map((p) => `
-                    <div class="row-item cat-edu">
-                      <label class="chk-lbl">
-                        <input type="checkbox" data-plan-toggle="${p.id}" ${p.active !== false ? 'checked' : ''} />
-                        <span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
-                      </label>
-                      <div class="row-body">
-                        <div class="row-title ${p.active === false ? 'done' : ''}">${esc(p.name)} · <span style="color:var(--green);">월 ${p.monthly}만</span></div>
-                        <div class="row-meta">연 ${p.rate}% · ${p.startMonth}–${p.endMonth}</div>
-                      </div>
-                      <div class="row-acts">
-                        <button type="button" data-plan-edit="${p.id}" class="icon-btn">수정</button>
-                        <button type="button" data-plan-del="${p.id}" class="icon-btn del">삭제</button>
-                      </div>
-                    </div>`).join('')}
+                <span class="pill" style="flex-shrink:0;">${ui.finSettingsOpen ? '접기 ▴' : '열기 ▾'}</span>
+              </button>
+
+              <div class="${ui.finSettingsOpen ? '' : 'hidden'}" style="margin-top:14px;">
+                <div class="grid-3" style="margin-bottom:10px;">
+                  <div class="field"><label for="finSalaryIn">월급 (만 원)</label><input id="finSalaryIn" type="number" class="ctrl-input" value="${f.salary}"></div>
+                  <div class="field"><label for="finCapIn">고정 생활비 (만 원)</label><input id="finCapIn" type="number" class="ctrl-input" value="${f.livingCap}"></div>
+                  <div class="field"><label for="finFamilyIn">부모님 용돈 (만 원)</label><input id="finFamilyIn" type="number" class="ctrl-input" value="${f.familySupport}"></div>
+                </div>
+                <div class="row-2" style="margin-bottom:12px;">
+                  <div class="field"><label for="finCmaFloorIn">CMA 하한선 (보충 기준)</label><input id="finCmaFloorIn" type="number" class="ctrl-input" value="${bd.cmaFloor}"></div>
+                  <div class="field"><label for="finCmaCapIn">CMA 상한선 (ISA 전환)</label><input id="finCmaCapIn" type="number" class="ctrl-input" value="${bd.cmaCap}"></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btnSaveFinBase" class="btn btn-primary" style="flex:1;">기준 저장</button>
+                  <button type="button" data-apply-fin-preset="1" class="btn btn-amber">🔄 기본 규칙 복원</button>
                 </div>
               </div>
             </section>`;
-        } else {
-          // Sub-tab 2: Settlement, Final Rules & Base Settings
+        } else if (sub === 'settle') {
           const sm = ui.settleMonth;
           const existingSettle = (f.monthlySettlements && f.monthlySettlements[sm]) || null;
           const defBudget = existingSettle ? existingSettle.budgetMan : bd.living;
@@ -2374,7 +2481,6 @@
           const settledList = Object.entries(f.monthlySettlements || {}).sort((a, b) => b[0].localeCompare(a[0]));
           const payStr = getMilitaryPayday(sm);
           const settleStr = getSettlementDay(sm);
-          const otAmt = (f.overtimeBridge && Number(f.overtimeBridge.amount)) || 150;
 
           const existTxt = existingSettle
             ? (Number(existingSettle.toIsaMan) > 0
@@ -2407,7 +2513,7 @@
                 </div>
               </div>
               ${settledList.length ? `
-                <details class="fold">
+                <details class="fold" open>
                   <summary>정산 이력 (${settledList.length}개월)</summary>
                   <div class="list" style="margin-top:10px;">
                     ${settledList.map(([mk, s]) => {
@@ -2423,50 +2529,76 @@
                     }).join('')}
                   </div>
                 </details>` : ''}
+
+              <details class="fold">
+                <summary>📋 내 확정 자금 흐름 규칙 보기</summary>
+                <div class="step-box" style="margin-top:10px; font-size:0.82rem; color:var(--txt-2);">
+                  <span>• <strong>월급일:</strong> ${bd.nonIsaSummary} + 생활비 ${bd.living}만 + 부모님 ${bd.family}만 → CMA ${bd.cmaFloor}만 미만 보충 후 잔액 ISA</span>
+                  <span>• <strong>정산일(전날 밤):</strong> 생활비 ${bd.living}만 잔돈 → CMA 적립 → ${bd.cmaCap}만 초과분 자동 ISA 전환</span>
+                  <span>• <strong>중간 수당·보너스:</strong> CMA ${bd.cmaFloor}만 체크 후 잔액 전액 ISA 직행</span>
+                </div>
+              </details>
+            </section>`;
+        } else {
+          // Sub-tab 3: 미래 자산 시뮬레이션
+          const keys = Object.keys(proj.snapshots).sort();
+          const maxVal = Math.max(1, ...keys.map((k) => proj.snapshots[k]));
+          const barsHtml = keys.map((k, idx) => {
+            const val = proj.snapshots[k];
+            const h = Math.max(14, Math.round((val / maxVal) * 100));
+            const isFinal = idx === keys.length - 1;
+            const lbl = k === proj.endMonth ? '전역' : `${k.slice(2, 4)}년`;
+            return `
+              <div class="chart-col">
+                <div class="chart-val">${fmtMan(val).replace(' 원', '')}</div>
+                <div class="chart-bar ${isFinal ? 'final' : ''}" style="height:${h}px;"></div>
+                <div class="chart-lbl">${lbl}</div>
+              </div>`;
+          }).join('');
+
+          bodyHtml = `
+            <section class="card">
+              <div class="card-head">
+                <span class="card-title">📈 전역 예상 자산 시뮬레이션 (${proj.endMonth})</span>
+                <span class="pill pill-green">${proj.monthsCount}개월 복리</span>
+              </div>
+              <div class="grid-3">
+                <div class="kpi">
+                  <span class="kpi-lbl">현재 보유자산</span>
+                  <span class="kpi-val" style="color:var(--blue);">${fmtMan(proj.currentTotal)}</span>
+                  <span class="kpi-sub">월 저축·투자 ${preSave}만 반영</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-lbl">누적 원금 (퇴직·보너스 포함)</span>
+                  <span class="kpi-val" style="color:var(--amber);">${fmtMan(proj.totalPrincipal)}</span>
+                  <span class="kpi-sub">복리 수익 +${fmtMan(proj.totalProfit)}</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi-lbl">전역 예상 총자산</span>
+                  <span class="kpi-val" style="color:var(--green);">${fmtMan(proj.finalTotal)}</span>
+                  <span class="kpi-sub">${proj.endMonth} 기준</span>
+                </div>
+              </div>
+              <div class="chart-bars">${barsHtml}</div>
             </section>
 
-            <section class="grid-2">
-              <div class="card">
-                <div class="card-head"><span class="card-title">⚙️ 월급 · CMA 밴드 기준 설정</span></div>
-                <div class="row-2" style="margin-bottom:10px;">
-                  <div class="field"><label>월급 (만 원)</label><input id="finSalaryIn" type="number" class="ctrl-input" value="${f.salary}"></div>
-                  <div class="field"><label>부모님 용돈 (만 원)</label><input id="finFamilyIn" type="number" class="ctrl-input" value="${f.familySupport}"></div>
+            <section class="card">
+              <div class="card-head"><span class="card-title">🎁 시뮬레이션 목돈 변수 (퇴직금 · 수당 · 장려금)</span></div>
+              <div class="list">
+                <div class="row-item cat-mil" style="align-items:center;">
+                  <label class="chk-lbl"><input type="checkbox" data-lump-toggle="includeRetirement" ${f.lumpSums.includeRetirement ? 'checked' : ''}><span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span></label>
+                  <div class="row-body"><div class="row-title">퇴직일시금 + 수당</div><div class="row-meta">전역 시점 일괄 합산</div></div>
+                  <input type="number" data-lump-val="retirementAmount" class="ctrl-input" style="width:86px; padding:6px 8px;" value="${f.lumpSums.retirementAmount}">
                 </div>
-                <div class="row-2" style="margin-bottom:10px;">
-                  <div class="field"><label>고정 생활비 (만 원)</label><input id="finCapIn" type="number" class="ctrl-input" value="${f.livingCap}"></div>
-                  <div class="field"><label>12/28 수당 임시보관 (만)</label><input id="finBridgeAmtIn" type="number" class="ctrl-input" value="${otAmt}"></div>
+                <div class="row-item cat-mil" style="align-items:center;">
+                  <label class="chk-lbl"><input type="checkbox" data-lump-toggle="includeBonus" ${f.lumpSums.includeBonus ? 'checked' : ''}><span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span></label>
+                  <div class="row-body"><div class="row-title">연간 보너스 ISA</div><div class="row-meta">명절·정근·성과급 연 합계</div></div>
+                  <input type="number" data-lump-val="bonusAnnualInvest" class="ctrl-input" style="width:86px; padding:6px 8px;" value="${f.lumpSums.bonusAnnualInvest}">
                 </div>
-                <div class="row-2" style="margin-bottom:12px;">
-                  <div class="field"><label>CMA 하한선 (보충 기준)</label><input id="finCmaFloorIn" type="number" class="ctrl-input" value="${bd.cmaFloor}"></div>
-                  <div class="field"><label>CMA 상한선 (ISA 전환)</label><input id="finCmaCapIn" type="number" class="ctrl-input" value="${bd.cmaCap}"></div>
-                </div>
-                <button type="button" id="btnSaveFinBase" class="btn btn-primary" style="width:100%;">기준 저장</button>
-              </div>
-
-              <div class="card">
-                <div class="card-head"><span class="card-title">🎁 수당 · 퇴직금 시뮬 변수</span></div>
-                <div class="list">
-                  <div class="row-item cat-mil" style="align-items:center;">
-                    <label class="chk-lbl"><input type="checkbox" data-lump-toggle="includeRetirement" ${f.lumpSums.includeRetirement ? 'checked' : ''}><span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span></label>
-                    <div class="row-body"><div class="row-title">퇴직일시금+수당</div></div>
-                    <input type="number" data-lump-val="retirementAmount" class="ctrl-input" style="width:82px; padding:6px 8px;" value="${f.lumpSums.retirementAmount}">
-                  </div>
-                  <div class="row-item cat-mil" style="align-items:center;">
-                    <label class="chk-lbl"><input type="checkbox" data-lump-toggle="includeBonus" ${f.lumpSums.includeBonus ? 'checked' : ''}><span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span></label>
-                    <div class="row-body"><div class="row-title">연간 보너스 ISA</div></div>
-                    <input type="number" data-lump-val="bonusAnnualInvest" class="ctrl-input" style="width:82px; padding:6px 8px;" value="${f.lumpSums.bonusAnnualInvest}">
-                  </div>
-                  <div class="row-item cat-mil" style="align-items:center;">
-                    <label class="chk-lbl"><input type="checkbox" data-lump-toggle="includeIncentive" ${f.lumpSums.includeIncentive ? 'checked' : ''}><span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span></label>
-                    <div class="row-body"><div class="row-title">단기복무장려금</div></div>
-                    <input type="number" data-lump-val="incentiveAmount" class="ctrl-input" style="width:82px; padding:6px 8px;" value="${f.lumpSums.incentiveAmount}">
-                  </div>
-                </div>
-                <div class="step-box" style="margin-top:10px; font-size:0.78rem; color:var(--txt-2);">
-                  <strong>📋 확정 자금 흐름 요약</strong>
-                  <span>1) 12/28 수당 → CMA 바로 파킹 → 1/8(금) 월급날 동시 합산 처리</span>
-                  <span>2) 매월 월급일: 공제회 100(자동공제) + 청약 2 (+ 적금 50) + 생활비 ${bd.living} + 부모님 ${bd.family} → CMA ${bd.cmaFloor} 미만 보충 후 잔액 ISA</span>
-                  <span>3) 매월 정산일: 생활비 잔돈 → CMA 적립 → ${bd.cmaCap} 초과분 ISA 자동 전환</span>
+                <div class="row-item cat-mil" style="align-items:center;">
+                  <label class="chk-lbl"><input type="checkbox" data-lump-toggle="includeIncentive" ${f.lumpSums.includeIncentive ? 'checked' : ''}><span class="chk-box"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span></label>
+                  <div class="row-body"><div class="row-title">단기복무장려금</div><div class="row-meta">4년 확정 수령 시 체크</div></div>
+                  <input type="number" data-lump-val="incentiveAmount" class="ctrl-input" style="width:86px; padding:6px 8px;" value="${f.lumpSums.incentiveAmount}">
                 </div>
               </div>
             </section>`;
@@ -2474,8 +2606,9 @@
 
         return `
           <div class="sub-tabs">
-            <button type="button" data-fin-sub="overview" class="sub-tab ${ui.finSub === 'overview' ? 'active' : ''}">💰 자산 현황 · 시뮬</button>
-            <button type="button" data-fin-sub="settle" class="sub-tab ${ui.finSub === 'settle' ? 'active' : ''}">🌙 정산 · 기준 설정</button>
+            <button type="button" data-fin-sub="assets" class="sub-tab ${sub === 'assets' ? 'active' : ''}">💰 내 자산</button>
+            <button type="button" data-fin-sub="settle" class="sub-tab ${sub === 'settle' ? 'active' : ''}">🌙 정산</button>
+            <button type="button" data-fin-sub="sim" class="sub-tab ${sub === 'sim' ? 'active' : ''}">📈 미래 시뮬</button>
           </div>
           ${bodyHtml}
         `;
@@ -2508,7 +2641,7 @@
                     <strong style="color:var(--amber); font-size:0.9rem;">⚡ 예전(v8.1) 공부 루틴이 저장되어 있습니다</strong>
                     <div class="sub-txt">클라우드 기존 데이터라 자동 덮어쓰기되지 않았습니다. 오른쪽 버튼으로 최신안을 반영하세요.</div>
                   </div>
-                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">최신안(v8.4) 반영</button>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">최신안(v8.6) 반영</button>
                 </div>
               </section>` : ''}
             <section class="card">
@@ -2665,7 +2798,7 @@
               <div class="brand">
                 <span id="brandDot" class="brand-dot ${cloud.status}"></span>
                 <span class="brand-name">PLANNER OS</span>
-                <span class="brand-ver">v8.4</span>
+                <span class="brand-ver">v8.6</span>
               </div>
               <nav class="seg-nav">
                 <button type="button" data-goto-tab="cmd" class="seg-btn ${ui.tab === 'cmd' ? 'active' : ''}">⚡ 홈</button>
@@ -3066,7 +3199,7 @@
           if (e.target.closest('#btnCopyAiSummary')) {
             const m = getDailyMetrics(ui.selectedDate);
             const proj = computeFinanceProjection();
-            copyText(`[PLANNER v8.4 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
+            copyText(`[PLANNER v8.6 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
             toast('요약 복사됨'); return;
           }
 
@@ -3179,17 +3312,20 @@
           }
           if (e.target.id === 'btnAddAsset') { openAssetModal(null); return; }
           if (e.target.id === 'btnAddPlan') { openPlanModal(null); return; }
+          if (e.target.closest('#btnToggleFinSettings')) {
+            ui.finSettingsOpen = !ui.finSettingsOpen;
+            renderApp(); return;
+          }
           if (e.target.id === 'btnSaveFinBase') {
             state.finance.salary = Number(document.getElementById('finSalaryIn').value) || 400;
             state.finance.familySupport = Number(document.getElementById('finFamilyIn').value) || 50;
             state.finance.livingCap = Number(document.getElementById('finCapIn').value) || 150;
             state.finance.cmaFloor = Number(document.getElementById('finCmaFloorIn').value) || 150;
             state.finance.cmaCap = Number(document.getElementById('finCmaCapIn').value) || 300;
-            if (!state.finance.overtimeBridge) state.finance.overtimeBridge = { amount: 150, hideNotice: false };
-            state.finance.overtimeBridge.amount = Math.max(0, Number(document.getElementById('finBridgeAmtIn').value) || 150);
-            saveState(); renderApp(); toast('재정 기준이 저장되었습니다.'); return;
+            ui.finSettingsOpen = false;
+            saveState(); renderApp(); toast('자산 기준이 저장되었습니다.'); return;
           }
-          if (e.target.id === 'btnApplyDecPreset') {
+          if (e.target.closest('[data-apply-fin-preset]')) {
             if (!confirm('최종 확정 재정 규칙(월급 400 · 생활비 150 · 부모님 50 · CMA 하한 150 / 상한 300 · 공제회 100 · 청약 2 · 잔액 ISA)을 적용할까요?\n(로드맵·운동·공부 데이터는 유지됩니다.)')) return;
             const df = defaultFinance();
             state.finance.salary = df.salary;
@@ -3199,7 +3335,8 @@
             state.finance.cmaCap = df.cmaCap;
             state.finance.assets = df.assets;
             state.finance.plans = df.plans;
-            saveState(); renderApp(); toast('최종 확정 재정 규칙(v8.4)이 적용되었습니다!'); return;
+            ui.finSettingsOpen = false;
+            saveState(); renderApp(); toast('최종 확정 재정 규칙(v8.6)이 적용되었습니다!'); return;
           }
           if (e.target.id === 'btnSwitchYouthPlan') {
             const sal = Number(state.finance.salary) || 400;
