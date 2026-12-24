@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="플래너">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>MASTER PLANNER OS v8.3</title>
+  <title>MASTER PLANNER OS v8.4</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -870,21 +870,22 @@
 
       function defaultFinance() {
         return {
-          salary: 379,
+          salary: 400,
           familySupport: 50,
           livingCap: 150,
-          cmaFloor: 200,
+          cmaFloor: 150,
+          cmaCap: 300,
           serviceEndMonth: '2030-10',
           assets: [
-            { id: 'a1', name: 'CMA 비상금', amount: 200, rate: 3.0, note: '200만 비상금 고정 / 초과분 자유사용' },
-            { id: 'a2', name: '군인공제회 (누적)', amount: 100, rate: 5.5, note: '12월 납입분 반영' },
+            { id: 'a1', name: 'CMA 비상금·버퍼', amount: 200, rate: 3.0, note: '하한 150만 보충 · 상한 300만 초과 시 ISA 전환' },
+            { id: 'a2', name: '군인공제회 (누적)', amount: 100, rate: 5.5, note: '급여 자동공제 · 12월 납입분 반영' },
             { id: 'a3', name: '중개형 ISA', amount: 100, rate: 8.0, note: '초기 시드 / 미국 S&P500·나스닥100' },
             { id: 'a4', name: '청년 주택청약', amount: 0, rate: 3.5, note: '월 2만 원 자동납입' },
           ],
           plans: [
-            { id: 'p1', name: '군인공제회', monthly: 100, rate: 5.5, startMonth: '2027-01', endMonth: '2030-10', active: true },
+            { id: 'p1', name: '군인공제회 (급여 자동공제)', monthly: 100, rate: 5.5, startMonth: '2027-01', endMonth: '2030-10', active: true },
             { id: 'p2', name: '청년 주택청약', monthly: 2, rate: 3.5, startMonth: '2027-01', endMonth: '2030-10', active: true },
-            { id: 'p3', name: '중개형 ISA (청년적금 전까지 100만)', monthly: 100, rate: 8.0, startMonth: '2027-01', endMonth: '2030-10', active: true },
+            { id: 'p3', name: '중개형 ISA (잔액 자동 투입)', monthly: 98, rate: 8.0, startMonth: '2027-01', endMonth: '2030-10', active: true },
           ],
           lumpSums: {
             includeRetirement: true,
@@ -1084,17 +1085,19 @@
         const items = [];
         const f = state.finance;
         const otAmt = (f.overtimeBridge && Number(f.overtimeBridge.amount)) || 150;
+        const bd = getPaydayBreakdown();
 
-        // 1. 2026-12-28 Overtime Bridge (ONLY on/after 2026-12-28 until checked!)
+        // 1. 2026-12-28 Overtime Bridge -> CMA temporary parking (ONLY on/after 2026-12-28 until checked!)
         if (!isDec28Done() && refDate >= '2026-12-28' && refDate <= '2027-01-31') {
           const daysPast = diffDays('2026-12-28', refDate);
+          const janPd = getMilitaryPayday('2027-01');
           items.push({
             kind: 'dec28',
             key: '2026-12-28',
             dueDate: '2026-12-28',
             daysPast,
-            title: `⚡ 12/28 시간외수당(약 ${otAmt}만) 이월 보관`,
-            desc: '1월에는 시간외수당이 안 나오므로, 12/28 선지급분은 쓰지 말고 묶어뒀다가 1월 월급에 합산하세요.',
+            title: `⚡ 12/28 시간외수당(약 ${otAmt}만) → CMA 임시 보관`,
+            desc: `1월 기본급에서 공제회 100만 원이 먼저 빠져 실수령이 작습니다. 오늘 들어온 수당은 일단 CMA로 바로 빼두고, ${prettyDate(janPd)} 월급날에 꺼내서 동시에 분배하세요.`,
           });
         }
 
@@ -1116,17 +1119,19 @@
               dueDate: sd,
               daysPast: diffDays(sd, refDate),
               title: `🌙 ${Number(curYm.slice(5, 7))}월 전날 밤 생활비 정산`,
-              desc: `이번 달 총 지출만 입력하면 남은 돈이 CMA(비상금 ${f.cmaFloor}만 유지)에 자동 합산됩니다.`,
+              desc: `생활비 ${bd.living}만 중 총 지출만 입력 → 남은 돈은 CMA 이동 (${bd.cmaCap}만 상한 초과분 자동 ISA 전환).`,
             });
           }
 
           // Payday stays pinned from payday onward until done
           if (refDate >= pd && !isPayDone(curYm)) {
-            const preSave = getPreSaveMonthlyTotal();
-            const living = getDefaultLivingBudget();
-            const planStr = (f.plans || []).filter((p) => p.active !== false).map((p) => `${p.name} ${p.monthly}만`).join(' · ');
             const isEarly = pd.slice(8, 10) !== '10';
-            const janNote = curYm === '2027-01' ? ` · ⚠️ 12/28 이월분(${otAmt}만) 합산 실행` : '';
+            const cmaStep = bd.cmaTopUp > 0
+              ? `CMA 부족분 ${bd.cmaTopUp}만 보충(${bd.cmaFloor}만 하한) → 나머지 ISA ${bd.isaAuto}만`
+              : `CMA 하한(${bd.cmaFloor}만) 충족 → 잔액 전액 ISA(약 ${bd.isaAuto}만)`;
+            const janNote = curYm === '2027-01'
+              ? `⚠️ 12/28 CMA에 빼둔 수당(약 ${otAmt}만)을 꺼내 1월 기본급(공제회 100 자동공제)과 합산해 동시 처리 · `
+              : '';
             items.push({
               kind: 'pay',
               ym: curYm,
@@ -1134,7 +1139,7 @@
               dueDate: pd,
               daysPast: diffDays(pd, refDate),
               title: `💰 ${Number(curYm.slice(5, 7))}월 군 월급 분배 (${prettyDate(pd)}${isEarly ? ' · 휴일 앞당김' : ''})`,
-              desc: `선저축 ${preSave}만(${planStr}) + 아빠 ${f.familySupport}만 → 생활비 ${living}만(상한 ${f.livingCap}만)${janNote}`,
+              desc: `${janNote}${bd.nonIsaSummary} + 생활비 ${bd.living}만 + 부모님 ${bd.family}만 → ${cmaStep}`,
             });
           }
 
@@ -1153,7 +1158,7 @@
         const startDt = state.routineStartDate || '2027-01-01';
 
         if (!isDec28Done() && '2026-12-28' > refDate) {
-          list.push({ date: '2026-12-28', dLeft: diffDays(refDate, '2026-12-28'), label: `⚡ 12/28 시간외수당(${otAmt}만) 이월`, color: 'var(--amber)' });
+          list.push({ date: '2026-12-28', dLeft: diffDays(refDate, '2026-12-28'), label: `⚡ 12/28 수당(${otAmt}만) → CMA 임시보관`, color: 'var(--amber)' });
         }
         if (startDt > refDate) {
           list.push({ date: startDt, dLeft: diffDays(refDate, startDt), label: `🚀 운동·공부 루틴 개시`, color: 'var(--green)' });
@@ -1235,9 +1240,10 @@
           });
         });
 
-        // 4. Ensure CMA floor is 200 if it was still untouched 300
+        // 4. Ensure CMA band is 150-300 if it was still untouched 300
         if (state.finance && Number(state.finance.cmaFloor) === 300) {
-          state.finance.cmaFloor = 200;
+          state.finance.cmaFloor = 150;
+          state.finance.cmaCap = 300;
         }
 
         saveState();
@@ -1283,6 +1289,7 @@
         if (!next.routineChecks) next.routineChecks = {};
         const df = defaultFinance();
         next.finance = Object.assign({}, df, parsed.finance || {});
+        if (!Number(next.finance.cmaCap)) next.finance.cmaCap = 300;
         next.finance.lumpSums = Object.assign({}, df.lumpSums, (parsed.finance && parsed.finance.lumpSums) || {});
         next.finance.overtimeBridge = Object.assign({}, df.overtimeBridge, (parsed.finance && parsed.finance.overtimeBridge) || {});
         next.finance.paydayOverrides = Object.assign({}, (parsed.finance && parsed.finance.paydayOverrides) || {});
@@ -1396,13 +1403,88 @@
       }
 
       function getDefaultLivingBudget() {
-        const f = state.finance;
-        const raw = Math.max(0, (Number(f.salary) || 0) - getPreSaveMonthlyTotal() - (Number(f.familySupport) || 0));
-        return Math.min(Number(f.livingCap) || 150, raw);
+        return Number(state.finance.livingCap) || 150;
       }
 
       function getCmaAsset() {
         return (state.finance.assets || []).find((a) => a.name.includes('CMA')) || (state.finance.assets || [])[0];
+      }
+
+      function getIsaAsset() {
+        return (state.finance.assets || []).find((a) => a.name.toUpperCase().includes('ISA')) || null;
+      }
+
+      function getPaydayBreakdown() {
+        const f = state.finance;
+        const salary = Number(f.salary) || 400;
+        const living = Number(f.livingCap) || 150;
+        const family = Number(f.familySupport) || 50;
+        const cmaFloor = Number(f.cmaFloor) || 150;
+        const cmaCap = Number(f.cmaCap) || 300;
+        const activePlans = (f.plans || []).filter((p) => p.active !== false);
+        const nonIsaPlans = activePlans.filter((p) => !p.name.toUpperCase().includes('ISA'));
+        const fixedSave = nonIsaPlans.reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+        const fixedTotal = fixedSave + living + family;
+        const remAfterFixed = Math.max(0, salary - fixedTotal);
+        const cma = getCmaAsset();
+        const cmaAmt = cma ? Number(cma.amount) || 0 : 0;
+        const cmaTopUp = Math.max(0, Number((cmaFloor - cmaAmt).toFixed(1)));
+        const isaAuto = Math.max(0, Number((remAfterFixed - cmaTopUp).toFixed(1)));
+        const nonIsaSummary = nonIsaPlans.map((p) => `${p.name.replace(/\s*\(.*?\)/g, '')} ${p.monthly}만`).join(' + ');
+        return { salary, living, family, cmaFloor, cmaCap, fixedSave, fixedTotal, remAfterFixed, cmaAmt, cmaTopUp, isaAuto, nonIsaSummary };
+      }
+
+      function applyMonthlySettlement(ym, budgetMan, spentMan) {
+        const remainMan = Number((budgetMan - spentMan).toFixed(1));
+        const cma = getCmaAsset();
+        const isa = getIsaAsset();
+        const cmaCap = Number(state.finance.cmaCap) || 300;
+        const prev = state.finance.monthlySettlements[ym];
+
+        // Revert previous settlement for this month if editing
+        if (prev) {
+          const prevCma = prev.toCmaMan !== undefined ? Number(prev.toCmaMan) : (prev.appliedToCma ? Number(prev.remainMan) : 0);
+          const prevIsa = Number(prev.toIsaMan) || 0;
+          if (cma && prevCma) cma.amount = Math.max(0, Number((Number(cma.amount) - prevCma).toFixed(1)));
+          if (isa && prevIsa) isa.amount = Math.max(0, Number((Number(isa.amount) - prevIsa).toFixed(1)));
+        }
+
+        let toCmaMan = remainMan;
+        let toIsaMan = 0;
+
+        if (cma) {
+          const nextCma = Number((Number(cma.amount) + remainMan).toFixed(1));
+          if (nextCma > cmaCap) {
+            toIsaMan = Number((nextCma - cmaCap).toFixed(1));
+            toCmaMan = Number((remainMan - toIsaMan).toFixed(1));
+            cma.amount = cmaCap;
+            if (isa) isa.amount = Number((Number(isa.amount) + toIsaMan).toFixed(1));
+          } else {
+            cma.amount = Math.max(0, nextCma);
+          }
+        }
+
+        state.finance.monthlySettlements[ym] = {
+          budgetMan, spentMan, remainMan, toCmaMan, toIsaMan,
+          appliedToCma: Boolean(cma), appliedToIsa: Boolean(isa && toIsaMan > 0),
+          settledAt: todayStr(),
+        };
+        state.routineChecks[`settle:${ym}`] = true;
+        return { remainMan, toCmaMan, toIsaMan, cmaAmt: cma ? cma.amount : 0, cmaCap };
+      }
+
+      function revertMonthlySettlement(ym) {
+        const prev = state.finance.monthlySettlements[ym];
+        if (!prev) return false;
+        const cma = getCmaAsset();
+        const isa = getIsaAsset();
+        const prevCma = prev.toCmaMan !== undefined ? Number(prev.toCmaMan) : (prev.appliedToCma ? Number(prev.remainMan) : 0);
+        const prevIsa = Number(prev.toIsaMan) || 0;
+        if (cma && prevCma) cma.amount = Math.max(0, Number((Number(cma.amount) - prevCma).toFixed(1)));
+        if (isa && prevIsa) isa.amount = Math.max(0, Number((Number(isa.amount) - prevIsa).toFixed(1)));
+        delete state.finance.monthlySettlements[ym];
+        delete state.routineChecks[`settle:${ym}`];
+        return true;
       }
 
       function computeFinanceProjection() {
@@ -1705,7 +1787,7 @@
                           <span class="sub-txt">예산 ${livingDef}만 중 총 지출</span>
                           <input type="number" step="0.1" id="inlineSpent_${c.ym}" class="ctrl-input" style="width:92px; padding:6px 9px;" placeholder="예: 108">
                           <span class="sub-txt">만 원</span>
-                          <button type="button" data-inline-settle="${c.ym}" class="btn btn-green btn-sm">정산 → CMA 반영</button>
+                          <button type="button" data-inline-settle="${c.ym}" class="btn btn-green btn-sm">정산 → CMA/ISA 반영</button>
                         </div>
                       </div>`;
                   }
@@ -1748,7 +1830,7 @@
               </div>
               ${(totalStudyCount === 0 || (state.dailyRoutines || []).some((r) => (r.title || '').includes('영단어·기초문법 1챕터') || (r.title || '').includes('영어 듣기(LC) 또는 단어 복습'))) ? `
                 <div style="margin-top:12px;">
-                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">📚 v8.3 최신 공부 루틴 반영하기</button>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">📚 v8.4 최신 공부 루틴 반영하기</button>
                 </div>` : ''}
             </div>`;
         } else {
@@ -1987,11 +2069,12 @@
         const otAmt = (state.finance.overtimeBridge && Number(state.finance.overtimeBridge.amount)) || 150;
 
         // Special event description for selected date
+        const bd = getPaydayBreakdown();
         let selSpecialHtml = '';
         if (selYmd === '2026-12-28') {
           selSpecialHtml = `<div class="step-box" style="margin-bottom:10px; border-color:rgba(251,191,36,0.45);">
-            <strong style="color:var(--amber);">⚡ 12/28 시간외수당 선지급 (약 ${otAmt}만 원)</strong>
-            <span class="sub-txt">1월에는 시간외수당이 패싱되므로, 이 돈은 쓰지 말고 보관했다가 1월 월급(${prettyDate(getMilitaryPayday('2027-01'))})에 합산해 분배합니다.</span>
+            <strong style="color:var(--amber);">⚡ 12/28 시간외수당 선지급 (약 ${otAmt}만 원) → CMA 임시보관</strong>
+            <span class="sub-txt">1월 기본급에서 군인공제회 100만 원이 먼저 공제되어 실수령이 작습니다. 28일 수당은 일단 CMA로 빼두고, ${prettyDate(getMilitaryPayday('2027-01'))} 월급날에 꺼내서 동시에 처리하세요.</span>
           </div>`;
         } else if (selYmd === startDt) {
           selSpecialHtml = `<div class="step-box" style="margin-bottom:10px; border-color:rgba(52,211,153,0.45);">
@@ -1999,14 +2082,15 @@
             <span class="sub-txt">이 날부터 홈 화면에 교대근무 맞춤 운동·공부 일일 체크가 활성화됩니다.</span>
           </div>`;
         } else if (selYmd === payday && ui.calMonth >= '2027-01') {
+          const janExtra = ui.calMonth === '2027-01' ? ` (12/28 CMA 보관 수당 약 ${otAmt}만 합산 동시 처리)` : '';
           selSpecialHtml = `<div class="step-box" style="margin-bottom:10px; border-color:rgba(96,165,250,0.45);">
             <strong style="color:var(--blue);">💰 ${cm}월 군 월급일${isEarlyPay ? ' (휴일 앞당김)' : ''}</strong>
-            <span class="sub-txt">선저축 ${getPreSaveMonthlyTotal()}만 + 아빠 ${state.finance.familySupport}만 → 통합 생활비 ${getDefaultLivingBudget()}만 세팅</span>
+            <span class="sub-txt">${bd.nonIsaSummary} + 생활비 ${bd.living}만 + 부모님 ${bd.family}만 → CMA ${bd.cmaFloor}만 하한 체크 후 잔액 전액 ISA${janExtra}</span>
           </div>`;
         } else if (selYmd === settleDay && ui.calMonth >= '2027-01') {
           selSpecialHtml = `<div class="step-box" style="margin-bottom:10px; border-color:rgba(249,115,22,0.45);">
             <strong style="color:var(--orange);">🌙 ${cm}월 전날 밤 생활비 정산일</strong>
-            <span class="sub-txt">남은 생활비 전액을 CMA로 옮겨 0원 리셋합니다.</span>
+            <span class="sub-txt">생활비 ${bd.living}만 중 남은 돈 전액 → CMA 이동 (CMA ${bd.cmaCap}만 초과분은 자동 ISA 전환).</span>
           </div>`;
         } else if (ddayMap[selYmd]) {
           selSpecialHtml = `<div class="step-box" style="margin-bottom:10px; border-color:rgba(52,211,153,0.45);">
@@ -2156,10 +2240,15 @@
       function renderFinanceTab() {
         const f = state.finance;
         const proj = computeFinanceProjection();
+        const bd = getPaydayBreakdown();
         const preSave = getPreSaveMonthlyTotal();
-        const living = getDefaultLivingBudget();
-        const cma = getCmaAsset();
-        const cmaExtra = Math.max(0, (cma ? Number(cma.amount) : 0) - (Number(f.cmaFloor) || 200));
+        const needsFinalSync = Number(f.cmaFloor) !== 150 || Number(f.cmaCap) !== 300;
+        const cmaStatusTxt = bd.cmaAmt < bd.cmaFloor
+          ? `⚠️ 하한 부족 (-${(bd.cmaFloor - bd.cmaAmt).toFixed(0)}만 · 보충 우선)`
+          : (bd.cmaAmt > bd.cmaCap
+            ? `⚡ 상한 초과 (+${(bd.cmaAmt - bd.cmaCap).toFixed(0)}만 → ISA 전환)`
+            : `✅ 안정 밴드 (${bd.cmaAmt}만 / 상한 ${bd.cmaCap}만)`);
+        const cmaFillPct = Math.min(100, Math.round((bd.cmaAmt / Math.max(1, bd.cmaCap)) * 100));
 
         let bodyHtml = '';
         if (ui.finSub === 'overview') {
@@ -2179,21 +2268,32 @@
           }).join('');
 
           bodyHtml = `
+            ${needsFinalSync ? `
+              <section class="card card-urgent" style="padding:13px 15px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <strong style="color:var(--amber); font-size:0.9rem;">⚡ 최종 확정 재정 규칙(생활비 150 · CMA 150–300) 미반영</strong>
+                    <div class="sub-txt">클라우드 기존 기준(CMA ${f.cmaFloor}만)이 남아 있습니다. 오른쪽 버튼으로 최신 규칙을 반영하세요.</div>
+                  </div>
+                  <button type="button" id="btnApplyDecPreset" class="btn btn-amber btn-sm">최종 규칙(v8.4) 반영</button>
+                </div>
+              </section>` : ''}
+
             <section class="card">
               <div class="card-head">
                 <span class="card-title">💰 자산 현황 &amp; 전역 예상 (${proj.endMonth})</span>
-                <button type="button" id="btnApplyDecPreset" class="btn btn-amber btn-sm">🔄 CMA200·ISA100 적용</button>
+                <button type="button" id="btnApplyDecPreset" class="btn btn-amber btn-sm">🔄 최종 규칙 초기화</button>
               </div>
               <div class="grid-3">
                 <div class="kpi">
                   <span class="kpi-lbl">현재 쌓인 돈</span>
                   <span class="kpi-val" style="color:var(--blue);">${fmtMan(proj.currentTotal)}</span>
-                  <span class="kpi-sub">CMA 자유버퍼 ${cmaExtra.toLocaleString()}만</span>
+                  <span class="kpi-sub">CMA ${bd.cmaAmt}만 (밴드 ${bd.cmaFloor}–${bd.cmaCap}만)</span>
                 </div>
                 <div class="kpi">
-                  <span class="kpi-lbl">월 선저축 / 생활비</span>
-                  <span class="kpi-val" style="color:var(--amber);">${preSave}만 / ${living}만</span>
-                  <span class="kpi-sub">월급 ${f.salary}만 · 아빠 ${f.familySupport}만</span>
+                  <span class="kpi-lbl">월 저축·투자 / 고정 생활비</span>
+                  <span class="kpi-val" style="color:var(--amber);">${preSave}만 / ${bd.living}만</span>
+                  <span class="kpi-sub">월급 ${bd.salary}만 · 부모님 ${bd.family}만 · 잔액 ISA ${bd.isaAuto}만</span>
                 </div>
                 <div class="kpi">
                   <span class="kpi-lbl">전역 예상 총자산</span>
@@ -2201,6 +2301,19 @@
                   <span class="kpi-sub">원금 ${fmtMan(proj.totalPrincipal)} + 복리 ${fmtMan(proj.totalProfit)}</span>
                 </div>
               </div>
+
+              <!-- CMA 150-300 Band Gauge -->
+              <div class="step-box" style="margin-top:12px; gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem;">
+                  <strong>🏦 CMA 밴드 현황 (${bd.cmaFloor}만 하한 · ${bd.cmaCap}만 상한)</strong>
+                  <span style="font-weight:700; color:${bd.cmaAmt < bd.cmaFloor ? 'var(--rose)' : (bd.cmaAmt > bd.cmaCap ? 'var(--amber)' : 'var(--green)')};">${cmaStatusTxt}</span>
+                </div>
+                <div class="pbar"><div class="pbar-fill ${bd.cmaAmt < bd.cmaFloor ? 'rose' : 'blue'}" style="width:${cmaFillPct}%;"></div></div>
+                <div class="sub-txt" style="font-size:0.76rem;">
+                  • 월급/수당 입금 시 CMA ${bd.cmaFloor}만 미만이면 부족분 먼저 보충 → 나머지 ISA 직행 · 9일 잔돈은 CMA 적립 후 ${bd.cmaCap}만 초과 시 ISA 자동 전환
+                </div>
+              </div>
+
               <div class="chart-bars">${barsHtml}</div>
             </section>
 
@@ -2229,7 +2342,7 @@
                 <div class="card-head">
                   <span class="card-title">📈 월 저축·투자 구상</span>
                   <div style="display:flex; gap:5px;">
-                    <button type="button" id="btnSwitchYouthPlan" class="btn btn-green btn-sm">⚡ 청년적금 전환</button>
+                    <button type="button" id="btnSwitchYouthPlan" class="btn btn-green btn-sm">⚡ 청년적금 50 추가</button>
                     <button type="button" id="btnAddPlan" class="btn btn-primary btn-sm">+ 추가</button>
                   </div>
                 </div>
@@ -2253,14 +2366,21 @@
               </div>
             </section>`;
         } else {
-          // Sub-tab 2: 9th Settlement & Base Settings
+          // Sub-tab 2: Settlement, Final Rules & Base Settings
           const sm = ui.settleMonth;
           const existingSettle = (f.monthlySettlements && f.monthlySettlements[sm]) || null;
-          const defBudget = existingSettle ? existingSettle.budgetMan : living;
+          const defBudget = existingSettle ? existingSettle.budgetMan : bd.living;
           const defSpent = existingSettle ? existingSettle.spentMan : '';
           const settledList = Object.entries(f.monthlySettlements || {}).sort((a, b) => b[0].localeCompare(a[0]));
           const payStr = getMilitaryPayday(sm);
           const settleStr = getSettlementDay(sm);
+          const otAmt = (f.overtimeBridge && Number(f.overtimeBridge.amount)) || 150;
+
+          const existTxt = existingSettle
+            ? (Number(existingSettle.toIsaMan) > 0
+              ? `정산 완료: 남은 <strong style="color:var(--green);">+${existingSettle.remainMan}만</strong> → CMA +${existingSettle.toCmaMan}만(${bd.cmaCap}만 상한) · <strong style="color:var(--blue);">ISA +${existingSettle.toIsaMan}만 전환</strong>`
+              : `정산 완료: 남은 돈 <strong style="color:var(--green);">+${existingSettle.remainMan}만</strong> CMA 반영됨`)
+            : `총 지출 입력 → 남은 돈은 CMA 이동, ${bd.cmaCap}만 초과분은 자동으로 ISA에 전환됩니다.`;
 
           bodyHtml = `
             <section class="card">
@@ -2277,40 +2397,48 @@
               </div>
               <div class="row-2" style="margin-bottom:12px;">
                 <div class="field"><label>생활비 예산 (만 원)</label><input id="settleBudgetIn" type="number" step="0.1" class="ctrl-input" value="${defBudget}"></div>
-                <div class="field"><label>이번 달 총 지출 (만 원)</label><input id="settleSpentIn" type="number" step="0.1" class="ctrl-input" value="${defSpent}" placeholder="예: 108"></div>
+                <div class="field"><label>이번 달 총 지출 (만 원)</label><input id="settleSpentIn" type="number" step="0.1" class="ctrl-input" value="${defSpent}" placeholder="예: 115"></div>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="sub-txt">${existingSettle ? `정산 완료: 남은 돈 <strong style="color:var(--green);">+${existingSettle.remainMan}만</strong> CMA 반영됨` : '총 지출 입력 후 버튼을 누르면 남은 돈이 CMA에 합산됩니다.'}</span>
+                <span class="sub-txt">${existTxt}</span>
                 <div style="display:flex; gap:6px;">
                   ${existingSettle ? '<button type="button" id="btnUndoSettle" class="btn btn-danger btn-sm">취소</button>' : ''}
-                  <button type="button" id="btnDoSettle" class="btn btn-green btn-sm">${existingSettle ? '정산 수정' : '정산 → CMA 반영'}</button>
+                  <button type="button" id="btnDoSettle" class="btn btn-green btn-sm">${existingSettle ? '정산 수정' : '정산 → CMA/ISA 반영'}</button>
                 </div>
               </div>
               ${settledList.length ? `
                 <details class="fold">
                   <summary>정산 이력 (${settledList.length}개월)</summary>
                   <div class="list" style="margin-top:10px;">
-                    ${settledList.map(([mk, s]) => `
+                    ${settledList.map(([mk, s]) => {
+                      const isaPart = Number(s.toIsaMan) > 0 ? ` · ISA +${s.toIsaMan}만 자동전환` : '';
+                      const cmaPart = s.toCmaMan !== undefined ? s.toCmaMan : s.remainMan;
+                      return `
                       <div class="row-item cat-fin">
                         <div class="row-body">
                           <div class="row-title">${mk.replace('-', '년 ')}월 · 지출 ${s.spentMan}만 / 예산 ${s.budgetMan}만</div>
-                          <div class="row-meta">CMA ${s.remainMan >= 0 ? '+' : ''}${s.remainMan}만 원 반영</div>
+                          <div class="row-meta">CMA ${cmaPart >= 0 ? '+' : ''}${cmaPart}만${isaPart}</div>
                         </div>
-                      </div>`).join('')}
+                      </div>`;
+                    }).join('')}
                   </div>
                 </details>` : ''}
             </section>
 
             <section class="grid-2">
               <div class="card">
-                <div class="card-head"><span class="card-title">⚙️ 월급 · 기준 설정</span></div>
+                <div class="card-head"><span class="card-title">⚙️ 월급 · CMA 밴드 기준 설정</span></div>
                 <div class="row-2" style="margin-bottom:10px;">
                   <div class="field"><label>월급 (만 원)</label><input id="finSalaryIn" type="number" class="ctrl-input" value="${f.salary}"></div>
-                  <div class="field"><label>아빠 용돈 (만 원)</label><input id="finFamilyIn" type="number" class="ctrl-input" value="${f.familySupport}"></div>
+                  <div class="field"><label>부모님 용돈 (만 원)</label><input id="finFamilyIn" type="number" class="ctrl-input" value="${f.familySupport}"></div>
+                </div>
+                <div class="row-2" style="margin-bottom:10px;">
+                  <div class="field"><label>고정 생활비 (만 원)</label><input id="finCapIn" type="number" class="ctrl-input" value="${f.livingCap}"></div>
+                  <div class="field"><label>12/28 수당 임시보관 (만)</label><input id="finBridgeAmtIn" type="number" class="ctrl-input" value="${otAmt}"></div>
                 </div>
                 <div class="row-2" style="margin-bottom:12px;">
-                  <div class="field"><label>생활비 상한 (만 원)</label><input id="finCapIn" type="number" class="ctrl-input" value="${f.livingCap}"></div>
-                  <div class="field"><label>CMA 비상금선 (만 원)</label><input id="finCmaFloorIn" type="number" class="ctrl-input" value="${f.cmaFloor}"></div>
+                  <div class="field"><label>CMA 하한선 (보충 기준)</label><input id="finCmaFloorIn" type="number" class="ctrl-input" value="${bd.cmaFloor}"></div>
+                  <div class="field"><label>CMA 상한선 (ISA 전환)</label><input id="finCmaCapIn" type="number" class="ctrl-input" value="${bd.cmaCap}"></div>
                 </div>
                 <button type="button" id="btnSaveFinBase" class="btn btn-primary" style="width:100%;">기준 저장</button>
               </div>
@@ -2333,6 +2461,12 @@
                     <div class="row-body"><div class="row-title">단기복무장려금</div></div>
                     <input type="number" data-lump-val="incentiveAmount" class="ctrl-input" style="width:82px; padding:6px 8px;" value="${f.lumpSums.incentiveAmount}">
                   </div>
+                </div>
+                <div class="step-box" style="margin-top:10px; font-size:0.78rem; color:var(--txt-2);">
+                  <strong>📋 확정 자금 흐름 요약</strong>
+                  <span>1) 12/28 수당 → CMA 바로 파킹 → 1/8(금) 월급날 동시 합산 처리</span>
+                  <span>2) 매월 월급일: 공제회 100(자동공제) + 청약 2 (+ 적금 50) + 생활비 ${bd.living} + 부모님 ${bd.family} → CMA ${bd.cmaFloor} 미만 보충 후 잔액 ISA</span>
+                  <span>3) 매월 정산일: 생활비 잔돈 → CMA 적립 → ${bd.cmaCap} 초과분 ISA 자동 전환</span>
                 </div>
               </div>
             </section>`;
@@ -2374,7 +2508,7 @@
                     <strong style="color:var(--amber); font-size:0.9rem;">⚡ 예전(v8.1) 공부 루틴이 저장되어 있습니다</strong>
                     <div class="sub-txt">클라우드 기존 데이터라 자동 덮어쓰기되지 않았습니다. 오른쪽 버튼으로 최신안을 반영하세요.</div>
                   </div>
-                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">최신안(v8.3) 반영</button>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">최신안(v8.4) 반영</button>
                 </div>
               </section>` : ''}
             <section class="card">
@@ -2531,7 +2665,7 @@
               <div class="brand">
                 <span id="brandDot" class="brand-dot ${cloud.status}"></span>
                 <span class="brand-name">PLANNER OS</span>
-                <span class="brand-ver">v8.3</span>
+                <span class="brand-ver">v8.4</span>
               </div>
               <nav class="seg-nav">
                 <button type="button" data-goto-tab="cmd" class="seg-btn ${ui.tab === 'cmd' ? 'active' : ''}">⚡ 홈</button>
@@ -2932,7 +3066,7 @@
           if (e.target.closest('#btnCopyAiSummary')) {
             const m = getDailyMetrics(ui.selectedDate);
             const proj = computeFinanceProjection();
-            copyText(`[PLANNER v8.3 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
+            copyText(`[PLANNER v8.4 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
             toast('요약 복사됨'); return;
           }
 
@@ -2971,15 +3105,11 @@
             const ym = inlineSettleBtn.getAttribute('data-inline-settle');
             const inp = document.getElementById(`inlineSpent_${ym}`);
             if (!inp || inp.value === '') { toast('이번 달 총 지출(만 원)을 입력하세요.'); return; }
-            const budgetMan = getDefaultLivingBudget();
-            const spentMan = Number(inp.value) || 0;
-            const remainMan = Number((budgetMan - spentMan).toFixed(1));
-            const cma = getCmaAsset();
-            if (cma) cma.amount = Math.max(0, Number((Number(cma.amount) + remainMan).toFixed(1)));
-            state.finance.monthlySettlements[ym] = { budgetMan, spentMan, remainMan, appliedToCma: Boolean(cma), settledAt: todayStr() };
-            state.routineChecks[`settle:${ym}`] = true;
+            const r = applyMonthlySettlement(ym, getDefaultLivingBudget(), Number(inp.value) || 0);
             saveState(); renderApp();
-            toast(`정산 완료! 남은 돈 ${remainMan >= 0 ? '+' : ''}${remainMan}만 원 CMA 반영`);
+            toast(r.toIsaMan > 0
+              ? `정산 완료! CMA +${r.toCmaMan}만(${r.cmaCap}만 상한) · 초과 +${r.toIsaMan}만 ISA 자동 전환!`
+              : `정산 완료! 남은 ${r.remainMan >= 0 ? '+' : ''}${r.remainMan}만 CMA 반영 (현재 ${r.cmaAmt}만)`);
             return;
           }
 
@@ -3036,51 +3166,55 @@
             const budgetMan = Number(document.getElementById('settleBudgetIn').value) || 0;
             const raw = document.getElementById('settleSpentIn').value;
             if (raw === '') { toast('이번 달 총 지출을 입력하세요.'); return; }
-            const spentMan = Number(raw) || 0;
-            const remainMan = Number((budgetMan - spentMan).toFixed(1));
-            const cma = getCmaAsset();
-            const prev = state.finance.monthlySettlements[ui.settleMonth];
-            if (cma) {
-              if (prev && prev.appliedToCma) cma.amount = Number((Number(cma.amount) - prev.remainMan).toFixed(1));
-              cma.amount = Math.max(0, Number((Number(cma.amount) + remainMan).toFixed(1)));
-            }
-            state.finance.monthlySettlements[ui.settleMonth] = { budgetMan, spentMan, remainMan, appliedToCma: Boolean(cma), settledAt: todayStr() };
-            state.routineChecks[`settle:${ui.settleMonth}`] = true;
-            saveState(); renderApp(); toast(`정산 완료! CMA ${remainMan >= 0 ? '+' : ''}${remainMan}만 반영`); return;
+            const r = applyMonthlySettlement(ui.settleMonth, budgetMan, Number(raw) || 0);
+            saveState(); renderApp();
+            toast(r.toIsaMan > 0
+              ? `정산 완료! CMA +${r.toCmaMan}만(${r.cmaCap}만 상한) · 초과 +${r.toIsaMan}만 ISA 자동 전환!`
+              : `정산 완료! CMA ${r.remainMan >= 0 ? '+' : ''}${r.remainMan}만 반영`);
+            return;
           }
           if (e.target.id === 'btnUndoSettle') {
-            const prev = state.finance.monthlySettlements[ui.settleMonth]; if (!prev) return;
-            const cma = getCmaAsset();
-            if (cma && prev.appliedToCma) cma.amount = Math.max(0, Number((Number(cma.amount) - prev.remainMan).toFixed(1)));
-            delete state.finance.monthlySettlements[ui.settleMonth];
-            delete state.routineChecks[`settle:${ui.settleMonth}`];
-            saveState(); renderApp(); toast('정산 취소됨'); return;
+            if (!revertMonthlySettlement(ui.settleMonth)) return;
+            saveState(); renderApp(); toast('정산 취소됨 (CMA·ISA 원복)'); return;
           }
           if (e.target.id === 'btnAddAsset') { openAssetModal(null); return; }
           if (e.target.id === 'btnAddPlan') { openPlanModal(null); return; }
           if (e.target.id === 'btnSaveFinBase') {
-            state.finance.salary = Number(document.getElementById('finSalaryIn').value) || 379;
+            state.finance.salary = Number(document.getElementById('finSalaryIn').value) || 400;
             state.finance.familySupport = Number(document.getElementById('finFamilyIn').value) || 50;
             state.finance.livingCap = Number(document.getElementById('finCapIn').value) || 150;
-            state.finance.cmaFloor = Number(document.getElementById('finCmaFloorIn').value) || 200;
-            saveState(); renderApp(); toast('기준 저장 완료'); return;
+            state.finance.cmaFloor = Number(document.getElementById('finCmaFloorIn').value) || 150;
+            state.finance.cmaCap = Number(document.getElementById('finCmaCapIn').value) || 300;
+            if (!state.finance.overtimeBridge) state.finance.overtimeBridge = { amount: 150, hideNotice: false };
+            state.finance.overtimeBridge.amount = Math.max(0, Number(document.getElementById('finBridgeAmtIn').value) || 150);
+            saveState(); renderApp(); toast('재정 기준이 저장되었습니다.'); return;
           }
           if (e.target.id === 'btnApplyDecPreset') {
-            if (!confirm('재정 초기 자산과 기준을 CMA 200만 · 공제회 100만 · ISA 100만으로 적용할까요?')) return;
+            if (!confirm('최종 확정 재정 규칙(월급 400 · 생활비 150 · 부모님 50 · CMA 하한 150 / 상한 300 · 공제회 100 · 청약 2 · 잔액 ISA)을 적용할까요?\n(로드맵·운동·공부 데이터는 유지됩니다.)')) return;
             const df = defaultFinance();
-            state.finance.cmaFloor = 200; state.finance.assets = df.assets; state.finance.plans = df.plans;
-            saveState(); renderApp(); toast('확정안 적용 완료'); return;
+            state.finance.salary = df.salary;
+            state.finance.familySupport = df.familySupport;
+            state.finance.livingCap = df.livingCap;
+            state.finance.cmaFloor = df.cmaFloor;
+            state.finance.cmaCap = df.cmaCap;
+            state.finance.assets = df.assets;
+            state.finance.plans = df.plans;
+            saveState(); renderApp(); toast('최종 확정 재정 규칙(v8.4)이 적용되었습니다!'); return;
           }
           if (e.target.id === 'btnSwitchYouthPlan') {
-            if (!confirm('청년미래적금 가입 배분(공제회 70 + 청약 2 + 적금 50 + ISA 80)으로 전환할까요?')) return;
+            const sal = Number(state.finance.salary) || 400;
+            const liv = Number(state.finance.livingCap) || 150;
+            const fam = Number(state.finance.familySupport) || 50;
+            const isaRem = Math.max(0, sal - 100 - 2 - 50 - liv - fam);
+            if (!confirm(`청년미래적금(월 50만)을 추가할까요?\n공제회 100 + 청약 2 + 청년미래적금 50 + 잔액 ISA ${isaRem}만(월급 ${sal}만 기준)`)) return;
             const endM = state.finance.serviceEndMonth || '2030-10';
             state.finance.plans = [
-              { id: 'p1', name: '군인공제회', monthly: 70, rate: 5.5, startMonth: '2027-01', endMonth: endM, active: true },
+              { id: 'p1', name: '군인공제회 (급여 자동공제)', monthly: 100, rate: 5.5, startMonth: '2027-01', endMonth: endM, active: true },
               { id: 'p2', name: '청년 주택청약', monthly: 2, rate: 3.5, startMonth: '2027-01', endMonth: endM, active: true },
               { id: 'p_youth', name: '청년미래적금 (3년·기여금6%)', monthly: 50, rate: 7.5, startMonth: '2027-03', endMonth: '2030-02', active: true },
-              { id: 'p3', name: '중개형 ISA', monthly: 80, rate: 8.0, startMonth: '2027-01', endMonth: endM, active: true },
+              { id: 'p3', name: '중개형 ISA (잔액 자동 투입)', monthly: isaRem, rate: 8.0, startMonth: '2027-01', endMonth: endM, active: true },
             ];
-            saveState(); renderApp(); toast('청년미래적금 배분으로 전환됨'); return;
+            saveState(); renderApp(); toast(`청년미래적금 추가 완료! (공제회 100 · 청약 2 · 적금 50 · ISA ${isaRem})`); return;
           }
 
           // Edit / Delete delegated
