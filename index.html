@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="플래너">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>MASTER PLANNER OS v8.1</title>
+  <title>MASTER PLANNER OS v8.2</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -779,36 +779,36 @@
       // Clean preset for 1-click rebuild (No sit-ups at home; 4-day shift study rules)
       const CLEAN_WORKOUT_PRESET = {
         1: {
-          1: ['매 정시 푸쉬업 1세트 (16~22시 누적 5~6세트)', '맨몸 스쿼트 3세트 × 15회', '플랭크 3세트 × 45초'],
-          2: ['체스트 프레스 3세트 × 12회', '랫 풀다운 3세트 × 12회', '레그 프레스 3세트 × 12회', '숄더 프레스 3세트 × 12회', '경사 걷기 유산소 15분'],
-          3: ['푸쉬업 (정자세) 4세트 × 12회', '맨몸 스쿼트 4세트 × 15회', '데드버그 3세트 × 12회 (발받침 불필요)', '전신 스트레칭 10분'],
-          4: ['푸쉬업 4세트 × 15회', '런지 3세트 × 12회 (양쪽)', '크런치 3세트 × 15회 (발받침 불필요)', '레그레이즈 3세트 × 12회', '플랭크 3세트 × 60초'],
+          1: ['대기실 정시 팔굽혀펴기 8–10회 × 4세트 (무릎 대고 가능)'],
+          2: ['러닝머신 20분 (걷기 2분 + 7.5–8.0km/h 뛰기 2분 반복)', '부대 윗몸일으키기 15회 × 3세트 (발 고정)', '팔굽혀펴기 10회 × 3세트'],
+          3: ['팔굽혀펴기 8회 × 3세트', '크런치 12회 × 3세트 (발받침 X)', '플랭크 30초 × 2세트'],
+          4: ['팔굽혀펴기 10회 × 4세트', '맨몸 스쿼트 15회 × 3세트', '크런치 15회 × 3세트 (발받침 X)', '플랭크 30초 × 3세트'],
         },
         2: {
-          1: ['매 정시 푸쉬업 1세트 (누적 6세트)', '스쿼트 4세트 × 15회', '플랭크 3세트 × 60초'],
-          2: ['체스트 프레스 4세트 × 12회', '랫 풀다운 4세트 × 12회', '레그 프레스 4세트 × 12회', '사이드 레터럴 레이즈 3세트 × 15회', '유산소 20분'],
-          3: ['푸쉬업 4세트 × 15회', '불가리안 스플릿 스쿼트 3세트 × 10회', '데드버그 3세트 × 15회', '스트레칭 10분'],
-          4: ['다이아몬드 푸쉬업 4세트 × 10회', '점프 스쿼트 3세트 × 12회', '크런치 4세트 × 15회', '레그레이즈 3세트 × 15회', '할로우 홀드 3세트 × 30초'],
+          1: ['대기실 정시 팔굽혀펴기 12회 × 5세트'],
+          2: ['러닝머신 2km 연속 뛰기 (8.5–9.0km/h) + 5분 걷기', '부대 윗몸일으키기 20회 × 4세트 (발 고정)', '팔굽혀펴기 15회 × 3세트'],
+          3: ['팔굽혀펴기 12회 × 3세트', '맨몸 스쿼트 15회 × 3세트', '크런치 15회 × 3세트 (발받침 X)', '플랭크 40초 × 2세트'],
+          4: ['팔굽혀펴기 15회 × 4세트', '맨몸 스쿼트 20회 × 3세트', '크런치 20회 × 3세트 (발받침 X)', '플랭크 45초 × 3세트'],
         },
         3: {
-          1: ['매 정시 푸쉬업 1세트 (누적 7세트)', '스쿼트 4세트 × 20회', '플랭크 3세트 × 75초'],
-          2: ['벤치/체스트 프레스 4세트 × 10회', '풀업/랫 풀다운 4세트 × 10회', '레그 프레스 4세트 × 12회', '숄더 프레스 4세트 × 10회', '유산소 20분'],
-          3: ['푸쉬업 5세트 × 15회', '맨몸 스쿼트 4세트 × 20회', '레그레이즈 4세트 × 15회', '스트레칭 10분'],
-          4: ['파이크 푸쉬업 4세트 × 10회', '런지 4세트 × 12회', '크런치 4세트 × 20회', '데드버그 4세트 × 15회', '플랭크 3세트 × 75초'],
+          1: ['대기실 정시 팔굽혀펴기 15–18회 × 5세트'],
+          2: ['러닝머신 3km 연속 완주 (9.5–10.5km/h · 약 17–18분)', '부대 윗몸일으키기 25–30회 × 4세트 (발 고정)', '팔굽혀펴기 20회 × 3세트'],
+          3: ['팔굽혀펴기 15회 × 3세트', '맨몸 스쿼트 20회 × 3세트', '크런치 20회 × 3세트 (발받침 X)', '플랭크 50초 × 3세트'],
+          4: ['팔굽혀펴기 20회 × 4세트', '맨몸 스쿼트 20회 × 4세트', '크런치 25회 × 3세트 (발받침 X)', '플랭크 60초 × 3세트'],
         },
         4: {
-          1: ['매 정시 푸쉬업 1세트 (누적 8세트)', '스쿼트 5세트 × 20회', '플랭크 3세트 × 90초'],
-          2: ['상체 복합 기구 4세트 × 10회', '하체 복합 기구 4세트 × 12회', '케이블/코어 3세트 × 15회', '유산소 25분'],
-          3: ['푸쉬업 5세트 × 18회', '스플릿 스쿼트 4세트 × 12회', '할로우 홀드 4세트 × 35초', '스트레칭 10분'],
-          4: ['전신 PT 서킷 4라운드 (푸쉬업·스쿼트·크런치·레그레이즈·플랭크)'],
+          1: ['팔굽혀펴기 2분 실전 측정 1회 (목표 48–56개+)', '마무리 팔굽혀펴기 15회 × 2세트'],
+          2: ['러닝머신 3km 실전 측정 (11.0–12.0km/h · 15분대 목표)', '부대 윗몸일으키기 2분 실전 측정 1회 (목표 58–66개+)'],
+          3: ['팔굽혀펴기 15회 × 3세트 (컨디션 유지)', '크런치 20회 × 2세트', '플랭크 60초 × 2세트'],
+          4: ['팔굽혀펴기 25회 × 3세트', '맨몸 스쿼트 20회 × 3세트', '크런치 25회 × 3세트 (발받침 X)', '플랭크 60초 × 3세트'],
         },
       };
 
       const CLEAN_STUDY_PRESET = [
-        { id: 'rt_s1', title: '정보처리산업기사 기본서 진도 (종이책)', cat: 'edu', days: [1], memo: '1일차 16~22시 대기실 메인 진도' },
-        { id: 'rt_s2', title: '영단어·기초문법 1챕터 (종이책)', cat: 'lang', days: [1], memo: '1일차 대기실 자투리 시간' },
-        { id: 'rt_s3', title: '영어 듣기(LC) 또는 단어 복습', cat: 'lang', days: [2], memo: '2일차 운동 후 취침 전 30~45분' },
-        { id: 'rt_s4', title: '정처산기 기출 문제풀이·오답 복습', cat: 'edu', days: [3], memo: '3일차 새벽 철야 (퇴근 후 집 공부 X)' },
+        { id: 'rt_s1', title: '정처산기 기본서 1챕터 (가볍게 진도)', cat: 'edu', days: [1], memo: '1일차 야간 대기실 · 피곤하면 40분만 컷' },
+        { id: 'rt_s2', title: '4일치 영어·일본어 단어 최종 테스트', cat: 'lang', days: [1], memo: '1일차 야간 · 4일간 외운 단어 종이 확인' },
+        { id: 'rt_s3', title: '정처산기 기출 문제풀이 · 오답 정리', cat: 'edu', days: [3], memo: '3일차 새벽 철야 · 가장 여유로운 메인 공부' },
+        { id: 'rt_s4', title: '영단어 15개 + 일본어 단어 10개 (10분 컷)', cat: 'lang', days: [1, 2, 3, 4], memo: '매일 짧게 (집에서는 게임 전 10분 · 못 해도 부담 X)' },
       ];
 
       const DEFAULT_DDAYS = [
@@ -2320,17 +2320,17 @@
         let bodyHtml = '';
         if (ui.routineSub === 'study') {
           const dayDescs = {
-            1: '16~22시 대기실 · 메인 진도 (종이책)',
-            2: '운동 후 취침 전 · 듣기/복습 30~45분',
-            3: '새벽 철야 · 기출/오답 (퇴근 후 집 공부 X)',
-            4: '집 휴식일 · 공부 0% 원칙',
+            1: '야간 대기 · 정처산기 가볍게 + 4일치 단어 최종 테스트',
+            2: '주간+운동 메인 · 단어 10분만 (공부 부담 X)',
+            3: '새벽 철야 · 정처산기 기출·오답 메인 공부',
+            4: '집 휴식일 · 책 공부 0% (단어 앱 10분만 선택)',
           };
           bodyHtml = `
             <section class="card">
               <div class="card-head">
                 <div>
                   <div class="card-title">📚 교대근무 공부 루틴 (1–4일차)</div>
-                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 집 공부 0% · 부대 대기/철야 집중</div>
+                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 정처산기(1·3일차 야간/철야) + 매일 10분 단어 · 야간 최종테스트</div>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" id="btnQuickSeedStudy" class="btn btn-green btn-sm">✨ 추천 공부 세팅</button>
@@ -2376,7 +2376,7 @@
               <div class="card-head">
                 <div>
                   <div class="card-title">🏋️ 운동 루틴 (1–4단계)</div>
-                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 집 윗몸일으키기 제외 (발받침대 불필요)</div>
+                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 4월 3~2급 합격 목표 · 부대(러닝머신·윗몸·팔굽) / 집(기초 4종)</div>
                 </div>
                 <button type="button" id="btnSeedWorkoutOnly" class="btn btn-green btn-sm">✨ 추천 운동 세팅</button>
               </div>
@@ -2454,7 +2454,7 @@
         return `
           <div class="sub-tabs">
             <button type="button" data-routine-sub="study" class="sub-tab ${ui.routineSub === 'study' ? 'active' : ''}">📚 공부</button>
-            <button type="button" data-routine-sub="workout" class="sub-tab ${ui.routineSub === 'workout' ? 'active' : ''}">📚 루틴</button>
+            <button type="button" data-routine-sub="workout" class="sub-tab ${ui.routineSub === 'workout' ? 'active' : ''}">🏋️ 운동</button>
             <button type="button" data-routine-sub="exam" class="sub-tab ${ui.routineSub === 'exam' ? 'active' : ''}">🏆 시험·설정</button>
           </div>
           ${bodyHtml}
@@ -2476,7 +2476,7 @@
               <div class="brand">
                 <span id="brandDot" class="brand-dot ${cloud.status}"></span>
                 <span class="brand-name">PLANNER OS</span>
-                <span class="brand-ver">v8.1</span>
+                <span class="brand-ver">v8.2</span>
               </div>
               <nav class="seg-nav">
                 <button type="button" data-goto-tab="cmd" class="seg-btn ${ui.tab === 'cmd' ? 'active' : ''}">⚡ 홈</button>
@@ -2876,7 +2876,7 @@
           if (e.target.closest('#btnCopyAiSummary')) {
             const m = getDailyMetrics(ui.selectedDate);
             const proj = computeFinanceProjection();
-            copyText(`[PLANNER v8.1 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
+            copyText(`[PLANNER v8.2 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
             toast('요약 복사됨'); return;
           }
 
