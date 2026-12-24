@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="플래너">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>MASTER PLANNER OS v8.2</title>
+  <title>MASTER PLANNER OS v8.3</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -680,7 +680,7 @@
         <!-- 1. Cleanup & Preset -->
         <div class="step-box">
           <strong style="font-size:0.9rem;">🧹 구버전 불필요 항목 정리 &amp; 루틴 정비</strong>
-          <p class="sub-txt">클라우드에 남아있는 매칭지원금·3단계 분배·실전 운용 테스트·중복 책 구매를 지우고, 집 운동의 윗몸일으키기를 발받침대 없는 코어 운동으로 바꿉니다.</p>
+          <p class="sub-txt">클라우드에 남아있는 매칭지원금·3단계 분배·실전 운용 테스트·중복 항목을 지우고, 집(3·4일차) 운동의 윗몸일으키기만 크런치로 바꿉니다. (부대 2일차 윗몸은 유지)</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button id="btnRunCleanup" type="button" class="btn btn-amber btn-sm">🧹 불필요·중복·윗몸 자동 정리</button>
             <button id="btnApplyCleanRoutines" type="button" class="btn btn-green btn-sm">🏋️📚 운동·공부 추천 루틴 세팅</button>
@@ -780,36 +780,72 @@
       const CLEAN_WORKOUT_PRESET = {
         1: {
           1: ['대기실 정시 팔굽혀펴기 8–10회 × 4세트 (무릎 대고 가능)'],
-          2: ['러닝머신 20분 (걷기 2분 + 7.5–8.0km/h 뛰기 2분 반복)', '부대 윗몸일으키기 15회 × 3세트 (발 고정)', '팔굽혀펴기 10회 × 3세트'],
+          2: ['러닝머신 20분 (경사 0% · 걷기 2분 + 7.5–8.0km/h 뛰기 2분 반복)', '부대 윗몸일으키기 15회 × 3세트 (발 고정)', '팔굽혀펴기 10회 × 3세트'],
           3: ['팔굽혀펴기 8회 × 3세트', '크런치 12회 × 3세트 (발받침 X)', '플랭크 30초 × 2세트'],
           4: ['팔굽혀펴기 10회 × 4세트', '맨몸 스쿼트 15회 × 3세트', '크런치 15회 × 3세트 (발받침 X)', '플랭크 30초 × 3세트'],
         },
         2: {
           1: ['대기실 정시 팔굽혀펴기 12회 × 5세트'],
-          2: ['러닝머신 2km 연속 뛰기 (8.5–9.0km/h) + 5분 걷기', '부대 윗몸일으키기 20회 × 4세트 (발 고정)', '팔굽혀펴기 15회 × 3세트'],
+          2: ['러닝머신 2km 연속 뛰기 (경사 0% · 8.5–9.0km/h) + 5분 걷기', '부대 윗몸일으키기 20회 × 4세트 (발 고정)', '팔굽혀펴기 15회 × 3세트'],
           3: ['팔굽혀펴기 12회 × 3세트', '맨몸 스쿼트 15회 × 3세트', '크런치 15회 × 3세트 (발받침 X)', '플랭크 40초 × 2세트'],
           4: ['팔굽혀펴기 15회 × 4세트', '맨몸 스쿼트 20회 × 3세트', '크런치 20회 × 3세트 (발받침 X)', '플랭크 45초 × 3세트'],
         },
         3: {
           1: ['대기실 정시 팔굽혀펴기 15–18회 × 5세트'],
-          2: ['러닝머신 3km 연속 완주 (9.5–10.5km/h · 약 17–18분)', '부대 윗몸일으키기 25–30회 × 4세트 (발 고정)', '팔굽혀펴기 20회 × 3세트'],
+          2: ['러닝머신 3km 연속 완주 (경사 0% · 9.5–10.5km/h · 약 17–18분)', '부대 윗몸일으키기 25–30회 × 4세트 (발 고정)', '팔굽혀펴기 20회 × 3세트'],
           3: ['팔굽혀펴기 15회 × 3세트', '맨몸 스쿼트 20회 × 3세트', '크런치 20회 × 3세트 (발받침 X)', '플랭크 50초 × 3세트'],
           4: ['팔굽혀펴기 20회 × 4세트', '맨몸 스쿼트 20회 × 4세트', '크런치 25회 × 3세트 (발받침 X)', '플랭크 60초 × 3세트'],
         },
         4: {
           1: ['팔굽혀펴기 2분 실전 측정 1회 (목표 48–56개+)', '마무리 팔굽혀펴기 15회 × 2세트'],
-          2: ['러닝머신 3km 실전 측정 (11.0–12.0km/h · 15분대 목표)', '부대 윗몸일으키기 2분 실전 측정 1회 (목표 58–66개+)'],
+          2: ['러닝머신 3km 실전 측정 (경사 0% · 11.0–12.0km/h · 15분대 목표)', '부대 윗몸일으키기 2분 실전 측정 1회 (목표 58–66개+)'],
           3: ['팔굽혀펴기 15회 × 3세트 (컨디션 유지)', '크런치 20회 × 2세트', '플랭크 60초 × 2세트'],
           4: ['팔굽혀펴기 25회 × 3세트', '맨몸 스쿼트 20회 × 3세트', '크런치 25회 × 3세트 (발받침 X)', '플랭크 60초 × 3세트'],
         },
       };
 
-      const CLEAN_STUDY_PRESET = [
-        { id: 'rt_s1', title: '정처산기 기본서 1챕터 (가볍게 진도)', cat: 'edu', days: [1], memo: '1일차 야간 대기실 · 피곤하면 40분만 컷' },
-        { id: 'rt_s2', title: '4일치 영어·일본어 단어 최종 테스트', cat: 'lang', days: [1], memo: '1일차 야간 · 4일간 외운 단어 종이 확인' },
-        { id: 'rt_s3', title: '정처산기 기출 문제풀이 · 오답 정리', cat: 'edu', days: [3], memo: '3일차 새벽 철야 · 가장 여유로운 메인 공부' },
-        { id: 'rt_s4', title: '영단어 15개 + 일본어 단어 10개 (10분 컷)', cat: 'lang', days: [1, 2, 3, 4], memo: '매일 짧게 (집에서는 게임 전 10분 · 못 해도 부담 X)' },
-      ];
+      const STUDY_STAGE_LABELS = {
+        1: '1단계 (1–2월 · 필기)',
+        2: '2단계 (3월 · 실기시작)',
+        3: '3단계 (4월 · 실기마무리)',
+        4: '4단계 (5월~ · 토익·일어)',
+      };
+
+      const STUDY_STAGE_PRESETS = {
+        1: [
+          { id: 'rt_1_1', title: '정처산기 필기 기본서 1챕터 (종이책)', cat: 'edu', days: [1], memo: '1일차 야간 대기 · 피곤하면 40분만 컷' },
+          { id: 'rt_1_2', title: '영단어 15개 암기 (종이 단어장)', cat: 'lang', days: [1], memo: '이번 사이클 15/45개 · 보안구역 폰 X' },
+          { id: 'rt_1_3', title: '영단어 15개 + 누적 90개 폰 테스트 (이번 45 + 전 45)', cat: 'lang', days: [2], memo: '운동 후 취침 전 · 폰 앱 10분 컷 (틀린 건 다음 날 재출제)' },
+          { id: 'rt_1_4', title: '히라가나 3–5자 읽기 (HeyJapan·듀오링고)', cat: 'lang', days: [2], memo: '5–10분 가볍게 · 쓰기 X 눈으로 소리만' },
+          { id: 'rt_1_5', title: '정처산기 필기 기출·오답 (메인 공부)', cat: 'edu', days: [3], memo: '새벽 철야 여유 시간 · 퇴근 후 집 공부 X' },
+          { id: 'rt_1_6', title: '영단어 15개 암기 (종이 단어장)', cat: 'lang', days: [3], memo: '이번 사이클 45/45 완료 · 다음 2일차 테스트' },
+        ],
+        2: [
+          { id: 'rt_2_1', title: '정처산기 실기 개념·코드 독학 (종이책)', cat: 'edu', days: [1], memo: '1일차 야간 대기 · 가볍게 1챕터' },
+          { id: 'rt_2_2', title: '영단어 15개 + 기초문법 맛보기 1챕터', cat: 'lang', days: [1], memo: '종이책/프린트 · 얇은 입문서 기준' },
+          { id: 'rt_2_3', title: '영단어 15개 + 누적 90개 폰 테스트 (이번 45 + 전 45)', cat: 'lang', days: [2], memo: '운동 후 취침 전 · 폰 앱 10분 컷' },
+          { id: 'rt_2_4', title: '가타카나 3–5자 읽기 (HeyJapan·듀오링고)', cat: 'lang', days: [2], memo: '5–10분 가볍게 · 외래어 읽기 감각' },
+          { id: 'rt_2_5', title: '정처산기 실기 기출·예상문제 풀이', cat: 'edu', days: [3], memo: '새벽 철야 여유 시간 · 손으로 답안 작성' },
+          { id: 'rt_2_6', title: '영단어 15개 암기 (종이 단어장)', cat: 'lang', days: [3], memo: '이번 사이클 45/45 완료' },
+        ],
+        3: [
+          { id: 'rt_3_1', title: '정처산기 실기 총정리·오답 노트', cat: 'edu', days: [1], memo: '1일차 야간 · 자주 틀리는 SQL/코드 위주' },
+          { id: 'rt_3_2', title: '영단어 15개 + 기초문법 핵심 복습', cat: 'lang', days: [1], memo: '보안구역 종이 학습' },
+          { id: 'rt_3_3', title: '영단어 15개 + 누적 90개 폰 테스트 (이번 45 + 전 45)', cat: 'lang', days: [2], memo: '운동 후 취침 전 · 폰 앱 10분 컷' },
+          { id: 'rt_3_4', title: '히라가나·가타카나 혼합 읽기 5분', cat: 'lang', days: [2], memo: 'HeyJapan·20일 가이드북으로 글자 졸업' },
+          { id: 'rt_3_5', title: '정처산기 실기 모의고사 1회분', cat: 'edu', days: [3], memo: '새벽 철야 · 시간 재고 실전 연습' },
+          { id: 'rt_3_6', title: '영단어 15개 암기 (종이 단어장)', cat: 'lang', days: [3], memo: '이번 사이클 45/45 완료' },
+        ],
+        4: [
+          { id: 'rt_4_1', title: '토익 문법·RC 1챕터 (종이책)', cat: 'lang', days: [1], memo: '정처산기 졸업 후 메인 전환' },
+          { id: 'rt_4_2', title: '토익 영단어 20개 (보카)', cat: 'lang', days: [1], memo: '보안구역 종이 단어장' },
+          { id: 'rt_4_3', title: '영단어 20개 + 누적 테스트 (폰) · 토익 LC 30분', cat: 'lang', days: [2], memo: '2일차 운동 후 취침 전 · 폰 가능 시간' },
+          { id: 'rt_4_4', title: '일본어 기초 단어·문법 (HeyJapan 10분)', cat: 'lang', days: [2], memo: '히라가나·가타카나 완료 후 본격 진입' },
+          { id: 'rt_4_5', title: '토익 RC 기출·오답 복습', cat: 'lang', days: [3], memo: '새벽 철야 메인 공부' },
+          { id: 'rt_4_6', title: '일본어 20일 독학 가이드북 1과 (종이책)', cat: 'lang', days: [3], memo: '이미 구매한 교재 활용' },
+        ],
+      };
+      const CLEAN_STUDY_PRESET = STUDY_STAGE_PRESETS[1];
 
       const DEFAULT_DDAYS = [
         { id: 'd1', label: '1/1 개시', date: '2027-01-01' },
@@ -1158,10 +1194,10 @@
           if (seen.has(norm)) dupRm.push(x);
           else seen.add(norm);
         });
-        // Sit-ups in workoutPlans
+        // Sit-ups in workoutPlans — HOME days (3, 4) ONLY! (Unit gym day 2 has foot anchor)
         let situpCount = 0;
         [1, 2, 3, 4].forEach((st) => {
-          [1, 2, 3, 4].forEach((d) => {
+          [3, 4].forEach((d) => {
             const arr = (state.workoutPlans && state.workoutPlans[st] && state.workoutPlans[st][d]) || [];
             arr.forEach((it) => {
               const f = formatWorkoutItem(it);
@@ -1185,14 +1221,14 @@
         });
         state.roadmapItems = Array.from(map.values());
 
-        // 3. Replace sit-ups with foot-anchor-free core exercises
+        // 3. Replace sit-ups on HOME days (3, 4) ONLY with foot-anchor-free crunch
         [1, 2, 3, 4].forEach((st) => {
-          [1, 2, 3, 4].forEach((d) => {
+          [3, 4].forEach((d) => {
             const arr = (state.workoutPlans && state.workoutPlans[st] && state.workoutPlans[st][d]) || [];
             state.workoutPlans[st][d] = arr.map((it) => {
               const f = formatWorkoutItem(it);
               if (SITUP_REGEX.test(f.title) || SITUP_REGEX.test(f.sub)) {
-                return d === 3 ? '데드버그 3세트 × 12회 (발받침 불필요)' : '크런치 3세트 × 15회 (발받침 불필요)';
+                return d === 3 ? '크런치 12회 × 3세트 (발받침 X)' : '크런치 15회 × 3세트 (발받침 X)';
               }
               return it;
             });
@@ -1217,6 +1253,7 @@
           shiftAnchorDate: '2026-12-09',
           routineStartDate: '2027-01-01',
           workoutStage: 1,
+          studyStage: 1,
           workoutPlans: JSON.parse(JSON.stringify(DEFAULT_WORKOUT)),
           exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
           dailyRoutines: [],
@@ -1709,9 +1746,9 @@
                 <span class="pill">📚 공부 루틴 ${totalStudyCount}개 세팅됨</span>
                 <span class="pill">🏋️ 1단계 운동 ${totalWorkout1Count}개 세팅됨</span>
               </div>
-              ${totalStudyCount === 0 ? `
+              ${(totalStudyCount === 0 || (state.dailyRoutines || []).some((r) => (r.title || '').includes('영단어·기초문법 1챕터') || (r.title || '').includes('영어 듣기(LC) 또는 단어 복습'))) ? `
                 <div style="margin-top:12px;">
-                  <button type="button" id="btnQuickSeedStudy" class="btn btn-green btn-sm">📚 교대근무 공부 루틴 미리 채워두기</button>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">📚 v8.3 최신 공부 루틴 반영하기</button>
                 </div>` : ''}
             </div>`;
         } else {
@@ -1781,7 +1818,7 @@
                     </div>
                   </div>`).join('') : `
                   <div class="empty-box">
-                    <span>${m.day === 4 ? '4일차 휴식일 · 집 공부 0% (푹 쉬고 방 안 운동만)' : (m.day === 'V' ? '🏖️ 휴가일입니다.' : `${m.day}일차 공부 루틴이 비어 있습니다.`)}</span>
+                    <span>${m.day === 4 ? '4일차 휴식일 · 강제 공부 0% (밀린 단어·글자 5분은 선택)' : (m.day === 'V' ? '🏖️ 휴가일입니다.' : `${m.day}일차 공부 루틴이 비어 있습니다.`)}</span>
                     ${m.day !== 4 && m.day !== 'V' && state.dailyRoutines.length === 0 ? '<button type="button" id="btnQuickSeedStudy" class="btn btn-green btn-sm">📚 교대근무 추천 공부 세팅</button>' : ''}
                   </div>`}
               </div>
@@ -2319,23 +2356,41 @@
 
         let bodyHtml = '';
         if (ui.routineSub === 'study') {
+          const curStudyStage = Number(state.studyStage) || 1;
+          const hasOldStudy = (state.dailyRoutines || []).some((r) =>
+            (r.title || '').includes('영단어·기초문법 1챕터') || (r.title || '').includes('영어 듣기(LC) 또는 단어 복습')
+          );
           const dayDescs = {
-            1: '야간 대기 · 정처산기 가볍게 + 4일치 단어 최종 테스트',
-            2: '주간+운동 메인 · 단어 10분만 (공부 부담 X)',
-            3: '새벽 철야 · 정처산기 기출·오답 메인 공부',
-            4: '집 휴식일 · 책 공부 0% (단어 앱 10분만 선택)',
+            1: '야간 대기 (폰 X) · 정처산기 종이책 + 영단어 15개',
+            2: '운동 후 취침 전 (폰 O) · 누적 90개 테스트 + 일본어 글자 5분',
+            3: '새벽 철야 (폰 X) · 정처산기 기출·오답 + 영단어 15개',
+            4: '집 휴식일 · 강제 공부 0% (밀린 단어·글자 5분은 선택)',
           };
           bodyHtml = `
+            ${hasOldStudy ? `
+              <section class="card card-urgent" style="padding:13px 15px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <strong style="color:var(--amber); font-size:0.9rem;">⚡ 예전(v8.1) 공부 루틴이 저장되어 있습니다</strong>
+                    <div class="sub-txt">클라우드 기존 데이터라 자동 덮어쓰기되지 않았습니다. 오른쪽 버튼으로 최신안을 반영하세요.</div>
+                  </div>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-amber btn-sm">최신안(v8.3) 반영</button>
+                </div>
+              </section>` : ''}
             <section class="card">
               <div class="card-head">
                 <div>
                   <div class="card-title">📚 교대근무 공부 루틴 (1–4일차)</div>
-                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 정처산기(1·3일차 야간/철야) + 매일 10분 단어 · 야간 최종테스트</div>
+                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 2일차 폰 누적 90개 테스트 · 4일차 강제 공부 0%</div>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" id="btnQuickSeedStudy" class="btn btn-green btn-sm">✨ 추천 공부 세팅</button>
+                  <button type="button" id="btnQuickSeedStudy" class="btn btn-green btn-sm">✨ 현재 단계 세팅</button>
                   <button type="button" id="btnAddRt" class="btn btn-primary btn-sm">+ 공부 추가</button>
                 </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+                ${[1, 2, 3, 4].map((st) => `<button type="button" data-apply-study-stage="${st}" class="pill ${curStudyStage === st ? 'pill-blue' : ''}" style="cursor:pointer;">${STUDY_STAGE_LABELS[st]}${curStudyStage === st ? ' ★' : ''}</button>`).join('')}
               </div>
 
               <div class="grid-2">
@@ -2364,7 +2419,7 @@
                               <button type="button" data-rt-edit="${s.id}" class="icon-btn">수정</button>
                               <button type="button" data-rt-del="${s.id}" class="icon-btn del">삭제</button>
                             </div>
-                          </div>`).join('') : `<div class="empty-box" style="padding:11px;">${d === 4 ? '휴식일 (집 공부 0%)' : '등록된 공부 없음'}</div>`}
+                          </div>`).join('') : `<div class="empty-box" style="padding:11px;">${d === 4 ? '집 휴식일 · 강제 공부 0% (밀린 단어·히라가나 5분은 선택)' : '등록된 공부 없음'}</div>`}
                       </div>
                     </div>`;
                 }).join('')}
@@ -2376,7 +2431,7 @@
               <div class="card-head">
                 <div>
                   <div class="card-title">🏋️ 운동 루틴 (1–4단계)</div>
-                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 4월 3~2급 합격 목표 · 부대(러닝머신·윗몸·팔굽) / 집(기초 4종)</div>
+                  <div class="sub-txt">개시일: ${startDt.replace(/-/g, '.')} · 4월 3~2급 합격 목표 · 부대(러닝머신 경사 0%·윗몸·팔굽) / 집(기초 4종)</div>
                 </div>
                 <button type="button" id="btnSeedWorkoutOnly" class="btn btn-green btn-sm">✨ 추천 운동 세팅</button>
               </div>
@@ -2476,7 +2531,7 @@
               <div class="brand">
                 <span id="brandDot" class="brand-dot ${cloud.status}"></span>
                 <span class="brand-name">PLANNER OS</span>
-                <span class="brand-ver">v8.2</span>
+                <span class="brand-ver">v8.3</span>
               </div>
               <nav class="seg-nav">
                 <button type="button" data-goto-tab="cmd" class="seg-btn ${ui.tab === 'cmd' ? 'active' : ''}">⚡ 홈</button>
@@ -2774,7 +2829,8 @@
         document.getElementById('btnApplyCleanRoutines').addEventListener('click', () => {
           if (!confirm('운동 루틴(발받침대 없는 집 맨몸 반영)과 4일 교대근무 공부 루틴을 깔끔한 최신안으로 세팅할까요?')) return;
           state.workoutPlans = JSON.parse(JSON.stringify(CLEAN_WORKOUT_PRESET));
-          state.dailyRoutines = JSON.parse(JSON.stringify(CLEAN_STUDY_PRESET));
+          state.studyStage = 1;
+          state.dailyRoutines = JSON.parse(JSON.stringify(STUDY_STAGE_PRESETS[1]));
           saveState(); closeModal('toolsModal'); renderApp(); toast('운동·공부 루틴이 최신안으로 세팅되었습니다!');
         });
         document.getElementById('btnSaveFbConfig').addEventListener('click', () => {
@@ -2876,14 +2932,23 @@
           if (e.target.closest('#btnCopyAiSummary')) {
             const m = getDailyMetrics(ui.selectedDate);
             const proj = computeFinanceProjection();
-            copyText(`[PLANNER v8.2 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
+            copyText(`[PLANNER v8.3 | ${ui.selectedDate} | ${SHIFTS[m.day]}]\n- 오늘 루틴: ${m.done}/${m.total} (${m.pct}%)\n- 현재 자산: ${fmtMan(proj.currentTotal)} / 전역 예상: ${fmtMan(proj.finalTotal)}`);
             toast('요약 복사됨'); return;
           }
 
           if (e.target.id === 'btnHomeQuickClean') { runLegacyCleanup(); return; }
           if (e.target.id === 'btnQuickSeedStudy') {
-            state.dailyRoutines = JSON.parse(JSON.stringify(CLEAN_STUDY_PRESET));
-            saveState(); renderApp(); toast('교대근무 맞춤 공부 루틴이 세팅되었습니다!'); return;
+            const st = Number(state.studyStage) || 1;
+            state.dailyRoutines = JSON.parse(JSON.stringify(STUDY_STAGE_PRESETS[st] || CLEAN_STUDY_PRESET));
+            saveState(); renderApp(); toast(`${STUDY_STAGE_LABELS[st]} 공부 루틴이 반영되었습니다!`); return;
+          }
+          const applyStBtn = e.target.closest('[data-apply-study-stage]');
+          if (applyStBtn) {
+            const st = Number(applyStBtn.getAttribute('data-apply-study-stage'));
+            if (state.dailyRoutines.length > 0 && !confirm(`${STUDY_STAGE_LABELS[st]} 공부 루틴으로 교체할까요?`)) return;
+            state.studyStage = st;
+            state.dailyRoutines = JSON.parse(JSON.stringify(STUDY_STAGE_PRESETS[st]));
+            saveState(); renderApp(); toast(`${STUDY_STAGE_LABELS[st]} 공부 루틴 적용 완료!`); return;
           }
           if (e.target.id === 'btnSeedWorkoutOnly') {
             if (!confirm('1~4단계 운동을 발받침대 없는 집 맨몸운동 반영 최신안으로 교체할까요?')) return;
